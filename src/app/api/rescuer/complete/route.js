@@ -200,39 +200,102 @@ export async function PATCH(request) {
                         const capacityToRestore =
                             rescueRequest.peopleAffected;
 
-                        const statusUpdate =
-                            await tx.rescueRequest.updateMany({
-                                where: {
-                                    id: requestId,
-                                    rescuerId,
-                                    status: "IN_PROGRESS"
-                                },
-                                data: {
-                                    status: "RESCUED"
-                                }
-                            });
+                        // const statusUpdate =
+                        //     await tx.rescueRequest.updateMany({
+                        //         where: {
+                        //             id: requestId,
+                        //             rescuerId,
+                        //             status: "IN_PROGRESS"
+                        //         },
+                        //         data: {
+                        //             status: "RESCUED"
+                        //         }
+                        //     });
+
+                        // if (statusUpdate.count !== 1) {
+                        //     throw new Error("REQUEST_ALREADY_COMPLETED");
+                        // }
+
+                        // const remainingRequests = await tx.rescueRequest.count({
+                        //     where: {
+                        //         rescuerId: rescuerId,
+                        //         status: {
+                        //             in: ["ASSIGNED", "IN_PROGRESS"]
+                        //         }
+                        //     }
+                        // });
+
+                        // if (remainingRequests === 0) {
+                        //     await tx.rescuer.update({
+                        //         where: { id: rescuerId },
+                        //         data: {
+                        //             status: "AVAILABLE"
+                        //         }
+                        //     });
+                        // } else {
+                        //     await tx.rescuer.update({
+                        //         where: { id: rescuerId },
+                        //         data: {
+                        //             status: "DEPLOYED"
+                        //         }
+                        //     });
+                        // }
+
+
+                        // const updatedRescuer =
+                        //     await tx.rescuer.update({
+                        //         where: { id: rescuerId },
+                        //         data: {
+                        //             resources: inventory,
+                        //             boatCapacity: {
+                        //                 increment: capacityToRestore
+                        //             }
+                        //         },
+                        //         select: {
+                        //             boatCapacity: true,
+                        //             resources: true
+                        //         }
+                        //     });
+
+                        // // Keep capacity usage in the existing JSON field.
+                        // // It is recorded for history, not deducted as inventory.
+                        // const historyResources = [
+                        //     ...resourcesUsed,
+                        //     {
+                        //         name: "BOAT_CAPACITY",
+                        //         unit: "people",
+                        //         quantity: capacityToRestore
+                        //     }
+                        // ];
+
+                        // await tx.deployment.create({
+                        //     data: {
+                        //         requestId,
+                        //         rescuerId,
+                        //         resourcesUsed: historyResources,
+                        //         notes: `Boat capacity used: ${capacityToRestore} people`,
+                        //         completedAt: new Date()
+                        //     }
+                        // });
+
+
+                        // Mark the current rescue request as completed.
+                        const statusUpdate = await tx.rescueRequest.updateMany({
+                            where: {
+                                id: requestId,
+                                rescuerId,
+                                status: "IN_PROGRESS"
+                            },
+                            data: {
+                                status: "RESCUED"
+                            }
+                        });
 
                         if (statusUpdate.count !== 1) {
                             throw new Error("REQUEST_ALREADY_COMPLETED");
                         }
 
-                        const updatedRescuer =
-                            await tx.rescuer.update({
-                                where: { id: rescuerId },
-                                data: {
-                                    resources: inventory,
-                                    boatCapacity: {
-                                        increment: capacityToRestore
-                                    }
-                                },
-                                select: {
-                                    boatCapacity: true,
-                                    resources: true
-                                }
-                            });
-
-                        // Keep capacity usage in the existing JSON field.
-                        // It is recorded for history, not deducted as inventory.
+                        // Prepare completion history.
                         const historyResources = [
                             ...resourcesUsed,
                             {
@@ -242,21 +305,72 @@ export async function PATCH(request) {
                             }
                         ];
 
-                        await tx.deployment.create({
-                            data: {
+                        // Update the existing deployment record.
+                        // Do not create a second deployment record.
+                        const deploymentUpdate = await tx.deployment.updateMany({
+                            where: {
                                 requestId,
                                 rescuerId,
+                                completedAt: null
+                            },
+                            data: {
                                 resourcesUsed: historyResources,
                                 notes: `Boat capacity used: ${capacityToRestore} people`,
                                 completedAt: new Date()
                             }
                         });
 
+                        console.log("Completed deployment records:", deploymentUpdate.count);
+
+                        // Check whether any other assigned or ongoing requests remain.
+                        const remainingRequests = await tx.rescueRequest.count({
+                            where: {
+                                rescuerId,
+                                status: {
+                                    in: ["ASSIGNED", "IN_PROGRESS"]
+                                }
+                            }
+                        });
+
+                        // Determine the rescuer's next status.
+                        const nextRescuerStatus =
+                            remainingRequests === 0 ? "AVAILABLE" : "DEPLOYED";
+
+                        console.log("Remaining requests:", remainingRequests);
+                        console.log("Next rescuer status:", nextRescuerStatus);
+
+                        // Update inventory, boat capacity and status together.
+                        const updatedRescuer = await tx.rescuer.update({
+                            where: {
+                                id: rescuerId
+                            },
+                            data: {
+                                status: nextRescuerStatus,
+                                resources: inventory,
+                                boatCapacity: {
+                                    increment: capacityToRestore
+                                }
+                            },
+                            select: {
+                                status: true,
+                                boatCapacity: true,
+                                resources: true
+                            }
+                        });
+
                         return {
                             resources: updatedRescuer.resources,
                             boatCapacity: updatedRescuer.boatCapacity,
-                            capacityRestored: capacityToRestore
+                            capacityRestored: capacityToRestore,
+                            rescuerStatus: updatedRescuer.status,
+                            remainingRequests
                         };
+
+                        // return {
+                        //     resources: updatedRescuer.resources,
+                        //     boatCapacity: updatedRescuer.boatCapacity,
+                        //     capacityRestored: capacityToRestore
+                        // };
                     },
                     {
                         isolationLevel:
@@ -278,7 +392,9 @@ export async function PATCH(request) {
             message: "Rescue completed successfully",
             resources: result.resources,
             boatCapacity: result.boatCapacity,
-            capacityRestored: result.capacityRestored
+            capacityRestored: result.capacityRestored,
+            rescuerStatus: result.rescuerStatus,
+            remainingRequests: result.remainingRequests
         });
     } catch (error) {
         console.error("COMPLETE RESCUE ERROR:", error);
