@@ -30,11 +30,20 @@ export default function SlideBar({ array = [], isOpen = false }) {
     if (array.length === 0) return null;
 
     return (
-        <aside
-            className={`slide-bar ${
+        <>
+        <div className={`grid h-screen`}>
+        <div className={`slide-bar ${
                 isOpen ? "block" : "hidden"
-            } w-full md:w-64 shrink-0 bg-gray-800 text-white rounded-lg p-4 shadow-md`}
-        >
+            } w-full md:w-64 shrink-0 bg-black text-white rounded-lg p-4 shadow-md h-screen col-start-1 row-start-1`}>
+        </div>
+        <aside
+            className={`
+            ${
+                isOpen ? "fixed" : "absolute"
+            }
+            slide-bar ${
+                isOpen ? "block" : "hidden"
+            } w-full md:w-64 shrink-0 bg-gray-800 text-white rounded-lg p-4 shadow-md h-screen col-start-1 row-start-1 z-10`}>
             <nav className="flex flex-col gap-3">
                 {array.map((item) => {
                     const active = pathname === item.url;
@@ -55,5 +64,7 @@ export default function SlideBar({ array = [], isOpen = false }) {
                 })}
             </nav>
         </aside>
+        </div>
+        </>
     );
 }

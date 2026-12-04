@@ -39,12 +39,65 @@
 
 
 
+// "use client";
+
+// import { useState } from "react";
+// import Navbar from "./Navbar";
+
+// export default function Header({ children, onMenuClick, showMenu = false }) {
+//     const [menuOpen, setMenuOpen] = useState(false);
+
+//     function handleMenuClick() {
+//         setMenuOpen((previous) => !previous);
+//         onMenuClick?.();
+//     }
+
+//     return (
+//         <header className="fixed w-full flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white px-5 py-4 shadow-lg z-100">
+//             <div className="flex items-center gap-3">
+//                 {showMenu && (
+//                     <button
+//                         type="button"
+//                         onClick={handleMenuClick}
+//                         aria-label="Toggle sidebar"
+//                         aria-expanded={menuOpen}
+//                         className="p-2 rounded-lg hover:bg-slate-700"
+//                     >
+//                         <i className="fa-solid fa-bars text-2xl"></i>
+//                     </button>
+//                 )}
+
+//                 <a href="/" className="text-3xl font-extrabold tracking-wide">
+//                     FRS<span className="text-cyan-400">.</span>
+//                 </a>
+//             </div>
+
+//             <div className="flex flex-wrap items-center gap-3">
+//                 <Navbar />
+//                 {children}
+//             </div>
+//         </header>
+//     );
+// }
+
+
+
+
+
+
+
+
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Navbar from "./Navbar";
 
-export default function Header({ children, onMenuClick, showMenu = false }) {
+export default function Header({
+    children,
+    onMenuClick,
+    showMenu = false
+}) {
     const [menuOpen, setMenuOpen] = useState(false);
 
     function handleMenuClick() {
@@ -53,7 +106,10 @@ export default function Header({ children, onMenuClick, showMenu = false }) {
     }
 
     return (
-        <header className="w-full flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white px-5 py-4 shadow-lg">
+        <>
+
+        <header className="fixed top-0 left-0 w-full h-18 flex items-center justify-between gap-4 bg-slate-900 text-white px-5 shadow-lg z-50">
+
             <div className="flex items-center gap-3">
                 {showMenu && (
                     <button
@@ -67,15 +123,17 @@ export default function Header({ children, onMenuClick, showMenu = false }) {
                     </button>
                 )}
 
-                <a href="/" className="text-3xl font-extrabold tracking-wide">
+                <Link href="/" className="text-3xl font-extrabold tracking-wide">
                     FRS<span className="text-cyan-400">.</span>
-                </a>
+                </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-3">
                 <Navbar />
                 {children}
             </div>
         </header>
+        <div className="h-[4.5rem]" />
+        </>
     );
 }

@@ -1,216 +1,15 @@
-// "use client";
-
-// import { useState, useEffect } from "react";
-// import Distance from "@/components/Distance";
-
-// export default function RescuerPage() {
-//     const [rescuer, setRescuer] = useState(null);
-//     const [tasks, setTasks] = useState([]);
-//     const [ongoingTasks, setOngoingTasks] = useState([]);
-//     const [position, setPosition] = useState({ latitude: null, longitude: null });
-
-//     // Fetch rescuer details and assigned tasks
-//     async function fetchData() {
-//         try {
-//             const rescuerRequest = await fetch("/api/rescuer");
-//             const response = await rescuerRequest.json();
-            
-//             const taskRequest = await fetch("/api/rescuer/pending");
-//             const taskResponse = await taskRequest.json();
-            
-//             setRescuer(response.rescuer);
-//             setTasks(taskResponse.tasks || []);
-//             setOngoingTasks(taskResponse.ongoing || []);
-//         }
-//         catch (error) {
-//             console.error("Error fetching rescuer data:", error);
-//         }
-//     }
-//     useEffect(() => {
-//         fetchData();
-//         const interval = setInterval(fetchData, 10000);
-
-//         return () => clearInterval(interval);
-//     }, []);
-
-//     // Automatically track location changes
-//     useEffect(() => {
-//         if (!navigator.geolocation) {
-//             console.log("Geolocation is not supported");
-//             return;
-//         }
-
-//         const watchId = navigator.geolocation.watchPosition(
-//             (pos) => {
-//                 setPosition({
-//                     latitude: pos.coords.latitude,
-//                     longitude: pos.coords.longitude
-//                 });
-//             },
-//             (error) => {
-//                 console.error("Location error:", error.message);
-//             },
-//             { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
-//         );
-
-//         return () => navigator.geolocation.clearWatch(watchId);
-//     }, []);
-//     async function attendRescue(taskId) {
-//         const attendReq = await fetch(`/api/rescuer/pending`, {
-//             method: "PATCH",
-//             headers: {
-//                 "Content-Type": "application/json"
-//             },
-//             body: JSON.stringify({
-//                 id:taskId,
-//                 status: "IN_PROGRESS"
-//             })
-//         });
-//         const attendRes = await attendReq.json();
-//         if (attendRes.success) {
-//             alert("You have successfully attended the rescue operation.");
-//             fetchData();
-//         }
-//         else {
-//             alert(attendRes.message);
-//         }
-//     }
-
-//     async function rescueDone(taskId) {
-//         const doneReq = await fetch(`/api/rescuer/pending`, {
-//             method: "PATCH",
-//             headers: {
-//                 "Content-Type": "application/json"
-//             },
-//             body: JSON.stringify({
-//                 id:taskId,
-//                 status: "RESCUED"
-//                 })
-//         });
-//         const doneRes = await doneReq.json();
-//         if (doneRes.success) {
-//             alert("You have successfully marked the rescue operation as done.");
-//             fetchData();
-//         }
-//     }
-
-//     return (
-//         <>
-//         <div className="flex flex-col p-5">
-//             <div className="">
-//                 <h1 className="text-2xl font-bold">Rescuer Page</h1>
-//                 <p className="text-lg">Welcome {rescuer?.name || "Rescuer"}</p>
-//                 <p className="text-md">Your current location:</p>
-
-//                 {position.latitude !== null ? (
-//                     <div className="text-sm">
-//                         <p>Latitude: {position.latitude}</p>
-//                         <p>Longitude: {position.longitude}</p>
-//                         <p className="text-green-600">Live location tracking active</p>
-//                     </div>
-//                 ) : (
-//                     <p className="text-sm text-gray-500">Waiting for location permission...</p>
-//                 )}
-
-//                 {tasks.length > 0 ? (
-//                     <div className="w-full flex flex-col">
-//                         <div className="mt-4">
-//                             <h1 className="operations">Assigned Rescue Operation</h1>
-//                             <p className="text-md">You have been assigned to the following rescue operation:</p>
-//                         </div>
-//                         <div className="flex flex-row gap-4 items-center mt-4">
-//                             {tasks.map((i) => {
-//                                 const dist = position.latitude !== null && position.longitude !== null
-//                                     ? Distance(position.latitude, position.longitude, i.latitude, i.longitude)
-//                                     : null;
-
-//                                 return (
-//                                     <div key={i.id} className="bg-amber-300 shadow-md rounded p-4 mb-4">
-//                                         <h2 className="text-lg font-semibold">{i.name}</h2>
-//                                         <p>Location: {i.pin}</p>
-//                                         <p className="text-sm">{i.description}</p>
-//                                         <p>Affected people: {i.peopleAffected}</p>
-//                                         <p>Status: {i.status}</p>
-//                                         {dist !== null && <p className="font-semibold">Distance to operation: {dist.toFixed(4)} km</p>}
-//                                         <button className="bg-blue-500 hover:bg-yellow-600 text-white font-bold py-2 px-3 rounded" onClick={() => attendRescue(i.id)}>Attend Rescue</button>
-//                                     </div>
-//                                 );
-//                             })}
-//                         </div>
-//                     </div>
-//                 ) : (
-//                     <p className="text-md">You have no assigned rescue operations.</p>
-//                 )}
-//             </div>
-//             <div className="">
-//                 {ongoingTasks.length > 0 ? (
-//                     <div className="w-full flex flex-col">
-//                         <div className="mt-4">
-//                             <p className="text-sm">Ongoing operations</p>
-//                             <p className="text-md text-white">You are currently attending to the above operations.</p>
-//                         </div>
-//                         <div className="flex flex-row gap-4 items-center mt-4">
-//                             {ongoingTasks.map((i) => {
-//                                 const dist = position.latitude !== null && position.longitude !== null
-//                                     ? Distance(position.latitude, position.longitude, i.latitude, i.longitude)
-//                                     : null;
-
-//                                 return (
-//                                     <div key={i.id} className="bg-green-500 shadow-md rounded p-4 mb-4">
-//                                         <h2 className="text-lg font-semibold">{i.name}</h2>
-//                                         <p className="text-sm">{i.description}</p>
-//                                         <p>Affected people: {i.peopleAffected}</p>
-//                                         <p>Status: {i.status}</p>
-//                                         {dist !== null && <p className="font-semibold">Distance to operation: {dist.toFixed(4)} km</p>}
-//                                         <button className="bg-blue-700 hover:bg-green-600 text-white font-bold py-2 px-3 rounded" onClick={() => rescueDone(i.id)}>Mark as Done</button>
-//                                     </div>
-//                                 )
-//                             })}
-//                         </div>
-//                     </div>
-//                 ) : (
-//                     <p className="text-lg text-gray-500">No ongoing operations.</p>
-//                 )}
-//             </div>
-//         </div>
-//         </>
-//     );
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
-import Distance from "@/components/Distance";
 
 const sidebarItems = [
     { text: "Dashboard", url: "/rescuer" },
     { text: "Assigned Requests", url: "/rescuer#assigned" },
     { text: "Ongoing Requests", url: "/rescuer#ongoing" },
     { text: "Resource Inventory", url: "/rescuer#inventory" },
+    { text: "Rescue History", url: "/rescuer#history" },
 ];
 
 const DEFAULT_UNITS = {
@@ -284,10 +83,10 @@ function StatCard({ title, value, icon, color }) {
 
 function StatusBadge({ status }) {
     const styles = {
-        ASSIGNED: "bg-blue-100 text-blue-700",
-        IN_PROGRESS: "bg-yellow-100 text-yellow-700",
-        RESCUED: "bg-green-100 text-green-700",
-        PENDING: "bg-gray-100 text-gray-700",
+        ASSIGNED: "bg-blue-100 text-blue-700 h-6",
+        IN_PROGRESS: "bg-yellow-100 text-yellow-700 h-6",
+        RESCUED: "bg-green-100 text-green-700 h-6",
+        PENDING: "bg-gray-100 text-gray-700 h-6",
     };
 
     return (
@@ -297,92 +96,116 @@ function StatusBadge({ status }) {
     );
 }
 
-function TaskCard({ task, onUpdate, updating }) {
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    if ([lat1, lon1, lat2, lon2].some((value) => value == null || !Number.isFinite(Number(value)))) return null;
+    const rad = (value) => Number(value) * Math.PI / 180;
+    const dLat = rad(Number(lat2) - Number(lat1));
+    const dLon = rad(Number(lon2) - Number(lon1));
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getSuggestedResources(types = []) {
+    const text = types.join(" ").toLowerCase();
+    const result = new Set();
+    if (/flood|water|drown|boat|stranded|trapped|evacuat|rescue/.test(text)) ["BOAT", "LIFE_JACKET", "RESCUE_ROPE", "RESCUE_KIT"].forEach(x => result.add(x));
+    if (/medical|injur|health|sick|ambulance|breath|oxygen/.test(text)) ["MEDICAL_KIT", "AMBULANCE", "OXYGEN_CYLINDER"].forEach(x => result.add(x));
+    if (/food|hunger|starv/.test(text)) result.add("FOOD_SUPPLY");
+    if (/water|thirst|drink/.test(text)) result.add("WATER_SUPPLY");
+    if (/cold|shelter|homeless|weather/.test(text)) ["BLANKET", "CLOTHING"].forEach(x => result.add(x));
+    if (/baby|infant|child/.test(text)) result.add("BABY_SUPPLIES");
+    if (/sanitary|hygiene|woman|menstrual/.test(text)) result.add("SANITARY_KIT");
+    if (/dark|night|electric|power/.test(text)) ["FLASHLIGHT", "BATTERY"].forEach(x => result.add(x));
+    return [...result];
+}
+
+function TaskCard({ task, onUpdate, onComplete, updating, resources = [], rescuerPosition }) {
     const isAssigned = task.status === "ASSIGNED";
     const isOngoing = task.status === "IN_PROGRESS";
+    const [selected, setSelected] = useState([]);
+    const [quantities, setQuantities] = useState({});
+    const [showMore, setShowMore] = useState(false);
+    const available = resources.filter(item => item.quantity > 0);
+    const suggestedNames = getSuggestedResources(task.emergencyType || []);
+    const suggested = available.filter(item => suggestedNames.includes(item.name) && !selected.includes(item.name));
+    const additional = available.filter(item => !suggestedNames.includes(item.name) && !selected.includes(item.name));
+    const distance = rescuerPosition ? calculateDistance(rescuerPosition.latitude, rescuerPosition.longitude, task.latitude, task.longitude) : null;
+
+    const add = name => setSelected(previous => previous.includes(name) ? previous : [...previous, name]);
+    const remove = name => {
+        setSelected(previous => previous.filter(item => item !== name));
+        setQuantities(previous => { const next = { ...previous }; delete next[name]; return next; });
+    };
+    const complete = () => {
+        const used = selected.map(name => ({ name, quantity: Number(quantities[name]) }));
+        if (used.some(item => !Number.isInteger(item.quantity) || item.quantity <= 0)) {
+            window.alert("Enter a valid positive quantity for every selected resource.");
+            return;
+        }
+        for (const item of used) {
+            const stock = available.find(resource => resource.name === item.name);
+            if (!stock || item.quantity > stock.quantity) {
+                window.alert(`Insufficient ${formatResourceName(item.name)} stock.`);
+                return;
+            }
+        }
+        onComplete(task.id, used);
+    };
 
     return (
         <div className="bg-white rounded-xl shadow p-5 space-y-3">
             <div className="flex flex-wrap justify-between items-start gap-2">
                 <div>
-                    <h3 className="text-lg font-bold text-gray-800">
-                        {task.name || `Rescue Request #${task.id}`}
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                        Request ID: #{task.id}
-                    </p>
+                    <h3 className="text-lg font-bold text-gray-800">{task.name || `Rescue Request #${task.id}`}</h3>
+                    <p className="text-sm text-gray-500">Request ID: #{task.id}</p>
                 </div>
                 <StatusBadge status={task.status} />
+                {/* <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                        item.urgency === "CRITICAL"
+                            ? "bg-red-100 text-red-700"
+                            : item.urgency === "HIGH"
+                            ? "bg-orange-100 text-orange-700"
+                            : item.urgency === "MEDIUM"
+                            ? "bg-yellow-100 text-yellow-700"
+                            : "bg-green-100 text-green-700"
+                    }`}>
+                        {item.urgency} PRIORITY
+                </span> */}
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
-                <p>
-                    <i className="fa-solid fa-location-dot mr-2 text-red-500"></i>
-                    {task.pin || "Location not available"}
-                </p>
-                <p>
-                    <i className="fa-solid fa-users mr-2 text-blue-500"></i>
-                    {task.peopleAffected} people affected
-                </p>
-                <p>
-                    <i className="fa-solid fa-triangle-exclamation mr-2 text-orange-500"></i>
-                    Urgency: {task.urgency || "MEDIUM"}
-                </p>
-                {task.createdAt && (
-                    <p>
-                        <i className="fa-regular fa-clock mr-2"></i>
-                        {new Date(task.createdAt).toLocaleString()}
-                    </p>
-                )}
+                <p><i className="fa-solid fa-location-dot mr-2 text-red-500"></i>{task.pin || "Location not available"}</p>
+                <p><i className="fa-solid fa-users mr-2 text-blue-500"></i>{task.peopleAffected} people affected</p>
+                <p><i className="fa-solid fa-triangle-exclamation mr-2 text-orange-500"></i>Urgency: {task.urgency || "MEDIUM"}</p>
+                {task.createdAt && <p><i className="fa-regular fa-clock mr-2"></i>{new Date(task.createdAt).toLocaleString()}</p>}
             </div>
-
-            {task.emergencyType?.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                    {task.emergencyType.map((type) => (
-                        <span key={type} className="bg-orange-50 text-orange-700 px-2 py-1 rounded text-xs">
-                            {type}
-                        </span>
-                    ))}
+            {task.emergencyType?.length > 0 && <div className="flex flex-wrap gap-2">{task.emergencyType.map(type => <span key={type} className="bg-orange-50 text-orange-700 px-2 py-1 rounded text-xs">{type}</span>)}</div>}
+            {task.description && <p className="text-sm text-gray-600 border-t pt-3">{task.description}</p>}
+            <div className="text-sm text-gray-500 border-t pt-3">
+                {task.latitude != null && task.longitude != null ? <>Coordinates: {Number(task.latitude).toFixed(4)}, {Number(task.longitude).toFixed(4)}</> : "Coordinates unavailable"}
+                {distance != null && <p className="mt-1 font-semibold text-blue-700">Approx. distance: {distance.toFixed(2)} km<span className="block font-normal text-xs text-gray-400">Straight-line distance, not road or water-route distance.</span></p>}
+            </div>
+            {isAssigned && <div className="flex justify-end border-t pt-3">
+            <button onClick={() => onUpdate(task.id, "IN_PROGRESS")} disabled={updating} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm">{updating ? "Updating..." : "Start Rescue"}</button>
+            </div>}
+            {isOngoing && (
+                <div className="border-t pt-3 space-y-3">
+                    <div>
+                    <h4 className="font-semibold text-gray-800">Resources used for this rescue</h4>
+                    <p className="text-xs text-gray-500">Suggestions are based on the emergency type. Only resources with available stock are listed.</p></div>
+                    {suggested.length > 0 && <div><p className="text-xs font-semibold text-gray-600 mb-2">Suggested resources</p><div className="flex flex-wrap gap-2">{suggested.map(item => <button key={item.name} type="button" onClick={() => add(item.name)} className="text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-100">+ {formatResourceName(item.name)} ({item.quantity} {item.unit})</button>)}</div></div>}
+                    <button type="button" onClick={() => setShowMore(value => !value)} className="text-sm border border-gray-300 rounded-lg px-3 py-2 text-green-700 bg-green-100 hover:bg-green-200">{showMore ? "Hide resource list" : "＋ Add other resource"}</button>
+                    {showMore && <div className="max-h-36 overflow-y-auto border rounded-lg p-2 space-y-1 text-gray-900">{additional.length === 0 ? <p className="text-xs text-gray-900 p-2">No additional resources available.</p> : additional.map(item => <button key={item.name} type="button" onClick={() => add(item.name)} className="w-full text-left text-sm p-2 rounded hover:bg-gray-100">+ {formatResourceName(item.name)} — {item.quantity} {item.unit}</button>)}</div>}
+                    {selected.length > 0 && <div className="space-y-2"><p className="text-xs font-semibold text-gray-600">Selected resources and quantities used</p>{selected.map(name => {
+                        const item = available.find(resource => resource.name === name);
+                        return <div key={name} className="grid grid-cols-1 sm:grid-cols-[1fr_120px_auto] gap-2 items-center bg-gray-50 rounded-lg p-3">
+                            <div><p className="text-sm font-medium text-gray-800">{formatResourceName(name)}</p><p className="text-xs text-gray-500">Available: {item?.quantity ?? 0} {item?.unit || "units"}</p></div>
+                            <input type="number" min="1" max={item?.quantity ?? 0} placeholder="Quantity" value={quantities[name] || ""} onChange={event => setQuantities(previous => ({ ...previous, [name]: event.target.value }))} className="w-full border rounded-lg px-2 py-2 text-sm text-gray-900" />
+                            <button type="button" onClick={() => remove(name)} className="text-red-600 text-sm hover:underline">Remove</button>
+                        </div>;
+                    })}</div>}
+                    <div className="flex flex-wrap justify-between items-center gap-3"><p className="text-xs text-gray-500">Boat capacity for {task.peopleAffected} people is restored after successful completion.</p><button onClick={complete} disabled={updating} className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm">{updating ? "Completing..." : "Mark Rescued"}</button></div>
                 </div>
             )}
-
-            {task.description && (
-                <p className="text-sm text-gray-600 border-t pt-3">
-                    {task.description}
-                </p>
-            )}
-
-            <div className="flex flex-wrap justify-between items-center gap-3 border-t pt-3">
-                <div className="text-sm text-gray-500">
-                    {task.latitude != null && task.longitude != null ? (
-                        <span>
-                            Coordinates: {task.latitude.toFixed(4)}, {task.longitude.toFixed(4)}
-                        </span>
-                    ) : (
-                        "Coordinates unavailable"
-                    )}
-                </div>
-
-                {isAssigned && (
-                    <button
-                        onClick={() => onUpdate(task.id, "IN_PROGRESS")}
-                        disabled={updating}
-                        className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm"
-                    >
-                        {updating ? "Updating..." : "Start Rescue"}
-                    </button>
-                )}
-
-                {isOngoing && (
-                    <button
-                        onClick={() => onUpdate(task.id, "RESCUED")}
-                        disabled={updating}
-                        className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm"
-                    >
-                        {updating ? "Updating..." : "Mark Rescued"}
-                    </button>
-                )}
-            </div>
         </div>
     );
 }
@@ -391,6 +214,7 @@ export default function RescuerDashboard() {
     const [rescuer, setRescuer] = useState(null);
     const [assignedTasks, setAssignedTasks] = useState([]);
     const [ongoingTasks, setOngoingTasks] = useState([]);
+    const [rescueHistory, setRescueHistory] = useState([]);
 
     const [activeTab, setActiveTab] = useState("overview");
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -427,13 +251,22 @@ export default function RescuerDashboard() {
         if (showLoader) setRefreshing(true);
 
         try {
-            const [profileResponse, tasksResponse] = await Promise.all([
+            const [profileResponse, tasksResponse, historyResponse] = await Promise.all([
                 fetch("/api/rescuer", { cache: "no-store" }),
                 fetch("/api/rescuer/pending", { cache: "no-store" }),
+                fetch("/api/rescuer/history", { cache: "no-store" }),
             ]);
 
             const profileData = await profileResponse.json();
             const tasksData = await tasksResponse.json();
+            let historyData = { history: [] };
+            if (historyResponse.ok) {
+                try {
+                    historyData = await historyResponse.json();
+                } catch {
+                    historyData = { history: [] };
+                }
+            }
 
             if (!profileResponse.ok) {
                 throw new Error(profileData.message || profileData.error || "Unable to fetch rescuer profile");
@@ -458,6 +291,7 @@ export default function RescuerDashboard() {
 
             setAssignedTasks(assigned);
             setOngoingTasks(ongoing);
+            setRescueHistory(historyData.history || []);
             console.log("RESCUER TASKS API RESPONSE:", tasksData);
             if (profileData.rescuer?.latitude != null && profileData.rescuer?.longitude != null) {
                 setPosition({
@@ -499,7 +333,7 @@ export default function RescuerDashboard() {
         const syncTab = () => {
             const tab = window.location.hash.replace("#", "");
 
-            if (["assigned", "ongoing", "inventory"].includes(tab)) {
+            if (["assigned", "ongoing", "inventory", "history"].includes(tab)) {
                 setActiveTab(tab);
             } else {
                 setActiveTab("overview");
@@ -623,6 +457,25 @@ export default function RescuerDashboard() {
         }
     };
 
+    const completeRescue = async (id, resourcesUsed) => {
+        setTaskLoading(id);
+        try {
+            const response = await fetch("/api/rescuer/complete", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, resourcesUsed }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || data.error || "Unable to complete rescue");
+            showNotice(data.message || "Rescue completed. Resources and boat capacity updated.");
+            await fetchData();
+        } catch (err) {
+            showNotice(err.message);
+        } finally {
+            setTaskLoading(null);
+        }
+    };
+
     const updateResource = async (name, action) => {
         const quantity = Number(resourceAmounts[name]);
 
@@ -720,6 +573,7 @@ export default function RescuerDashboard() {
                             ["assigned", "Assigned Requests"],
                             ["ongoing", "Ongoing Requests"],
                             ["inventory", "Inventory"],
+                            ["history", "Rescue History"],
                         ].map(([value, label]) => (
                             <button
                                 key={value}
@@ -866,6 +720,9 @@ export default function RescuerDashboard() {
                                         key={task.id}
                                         task={task}
                                         onUpdate={updateTaskStatus}
+                                        onComplete={completeRescue}
+                                        resources={resources}
+                                        rescuerPosition={position}
                                         updating={taskLoading === task.id}
                                     />
                                 ))
@@ -890,9 +747,48 @@ export default function RescuerDashboard() {
                                         key={task.id}
                                         task={task}
                                         onUpdate={updateTaskStatus}
+                                        onComplete={completeRescue}
+                                        resources={resources}
+                                        rescuerPosition={position}
                                         updating={taskLoading === task.id}
                                     />
                                 ))
+                            )}
+                        </section>
+                    )}
+
+                    {/* Rescue history */}
+                    {activeTab === "history" && (
+                        <section id="history" className="space-y-4">
+                            <h2 className="text-xl font-bold text-gray-800">Rescue History</h2>
+                            {rescueHistory.length === 0 ? (
+                                <div className="bg-white rounded-xl p-8 text-center text-gray-500">No completed rescue operations found.</div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {rescueHistory.map(deployment => (
+                                        <article key={deployment.id} className="bg-white rounded-xl shadow p-5 space-y-3">
+                                            <div className="flex flex-wrap justify-between gap-2">
+                                                <div><h3 className="font-bold text-gray-800">{deployment.request?.name || `Rescue Request #${deployment.requestId}`}</h3><p className="text-xs text-gray-500">Request #{deployment.requestId}</p></div>
+                                                <StatusBadge status="RESCUED" />
+                                                {/* <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                                                item.urgency === "CRITICAL"
+                                                    ? "bg-red-100 text-red-700"
+                                                    : item.urgency === "HIGH"
+                                                    ? "bg-orange-100 text-orange-700"
+                                                    : item.urgency === "MEDIUM"
+                                                    ? "bg-yellow-100 text-yellow-700"
+                                                    : "bg-green-100 text-green-700"
+                                            }`}>
+                                                {item.urgency} PRIORITY
+                                            </span> */}
+                                            </div>
+                                            <p className="text-sm text-gray-600">{deployment.request?.pin || "Location not available"}</p>
+                                            <p className="text-xs text-gray-500">Completed: {deployment.completedAt ? new Date(deployment.completedAt).toLocaleString() : "Date unavailable"}</p>
+                                            {Array.isArray(deployment.resourcesUsed) && deployment.resourcesUsed.length > 0 && <div className="border-t pt-3"><p className="text-sm font-semibold text-gray-700 mb-2">Resources recorded</p><div className="flex flex-wrap gap-2">{deployment.resourcesUsed.map((item, index) => <span key={`${item.name}-${index}`} className="bg-gray-100 text-gray-700 rounded-lg px-3 py-1 text-xs">{item.name === "BOAT_CAPACITY" ? `Boat capacity restored: ${item.quantity} people` : `${formatResourceName(item.name)}: ${item.quantity} ${item.unit || "units"}`}</span>)}</div></div>}
+                                            {deployment.notes && <p className="text-sm text-gray-500">{deployment.notes}</p>}
+                                        </article>
+                                    ))}
+                                </div>
                             )}
                         </section>
                     )}
@@ -941,22 +837,29 @@ export default function RescuerDashboard() {
                                                 }
                                                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
                                             />
-
-                                            <div className="flex gap-3">
+                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                                 <button
                                                     onClick={() => updateResource(resource.name, "ADD")}
                                                     disabled={resourceLoading === resource.name}
-                                                    className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white py-2 rounded-lg text-sm"
+                                                    className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white py-2 rounded-lg text-sm"
                                                 >
-                                                    Add Stock
+                                                    {resourceLoading === resource.name ? "Processing..." : "Add Stock"}
                                                 </button>
 
                                                 <button
                                                     onClick={() => updateResource(resource.name, "USE")}
                                                     disabled={resourceLoading === resource.name}
-                                                    className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white py-2 rounded-lg text-sm"
+                                                    className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white py-2 rounded-lg text-sm"
                                                 >
                                                     Use Stock
+                                                </button>
+
+                                                <button
+                                                    onClick={() => updateResource(resource.name, "RETURN")}
+                                                    disabled={resourceLoading === resource.name}
+                                                    className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white py-2 rounded-lg text-sm"
+                                                >
+                                                    Return Stock
                                                 </button>
                                             </div>
                                         </div>

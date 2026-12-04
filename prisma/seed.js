@@ -52,49 +52,130 @@ async function main() {
     });
 
     // 4. Create Resources
-    const resourceCount = await prisma.resource.count();
+    console.log("Resetting central resource inventory...");
 
-    if (resourceCount === 0) {
-        await prisma.resource.createMany({
-            data: [
-                {
-                    name: "Rescue Boat Alpha",
-                    type: "BOAT",
-                    quantity: 5,
-                    available: 5,
-                    status: "AVAILABLE",
-                },
-                {
-                    name: "Emergency Ambulance",
-                    type: "AMBULANCE",
-                    quantity: 3,
-                    available: 3,
-                    status: "AVAILABLE",
-                },
-                {
-                    name: "Rescue Kits",
-                    type: "RESCUE_KIT",
-                    quantity: 50,
-                    available: 50,
-                    status: "AVAILABLE",
-                },
-                {
-                    name: "Food Supply Packages",
-                    type: "FOOD_SUPPLY",
-                    quantity: 100,
-                    available: 100,
-                    status: "AVAILABLE",
-                },
-                {
-                    name: "Medical Kits",
-                    type: "MEDICAL_KIT",
-                    quantity: 30,
-                    available: 30,
-                    status: "AVAILABLE",
-                },
-            ],
-        });
-    }
+    // Delete all existing central resource records
+    await prisma.resource.deleteMany({});
+
+    // Insert fresh resource stock
+    await prisma.resource.createMany({
+        data: [
+            {
+                name: "Rescue Boats",
+                type: "BOAT",
+                quantity: 10,
+                available: 10,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Emergency Ambulances",
+                type: "AMBULANCE",
+                quantity: 5,
+                available: 5,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Rescue Kits",
+                type: "RESCUE_KIT",
+                quantity: 100,
+                available: 100,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Food Supply Packages",
+                type: "FOOD_SUPPLY",
+                quantity: 500,
+                available: 500,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Medical Kits",
+                type: "MEDICAL_KIT",
+                quantity: 100,
+                available: 100,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Water Supply",
+                type: "WATER_SUPPLY",
+                quantity: 500,
+                available: 500,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Life Jackets",
+                type: "LIFE_JACKET",
+                quantity: 200,
+                available: 200,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Blankets",
+                type: "BLANKET",
+                quantity: 200,
+                available: 200,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Clothing Supplies",
+                type: "CLOTHING",
+                quantity: 200,
+                available: 200,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Rescue Ropes",
+                type: "RESCUE_ROPE",
+                quantity: 100,
+                available: 100,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Oxygen Cylinders",
+                type: "OXYGEN_CYLINDER",
+                quantity: 50,
+                available: 50,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Baby Supplies",
+                type: "BABY_SUPPLIES",
+                quantity: 100,
+                available: 100,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Sanitary Kits",
+                type: "SANITARY_KIT",
+                quantity: 100,
+                available: 100,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Flashlights",
+                type: "FLASHLIGHT",
+                quantity: 100,
+                available: 100,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Batteries",
+                type: "BATTERY",
+                quantity: 200,
+                available: 200,
+                status: "AVAILABLE",
+            },
+            {
+                name: "Fuel Supplies",
+                type: "FUEL",
+                quantity: 500,
+                available: 500,
+                status: "AVAILABLE",
+            },
+        ],
+    });
+
+    console.log("Central resource inventory reset successfully!");
 
     // 5. Create sample Rescue Requests
     const request1 = await prisma.rescueRequest.findFirst({

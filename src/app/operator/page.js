@@ -46,6 +46,8 @@ export default function OperatorDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -112,19 +114,23 @@ export default function OperatorDashboard() {
   }
 
   const overview = data.overview;
-
   return (
     <>
-    <Header>
+    <Header showMenu={true} onMenuClick={() =>
+                    setSidebarOpen((previous) => !previous)
+                }>
         <button className='bg-blue-500 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded' onClick={() => router.push("auth/login")}>Log Out</button>
     </Header>
-    <div className="p-2 flex flex-row">
+    <div className="flex flex-row">
         <Slidebar array={[
             { url: "/operator", text: "Dashboard", state: {} },
             { url: "/operator/addOperators", text: "Add Operator", state: {} },
-            { url: "/operator/register-rescuer", text: "Register Rescuer", state: {} },
-            { url: "/operator/register-citizen", text: "Register Citizen", state: {} },
-        ]} />
+            { url: "/operator/addRescuer", text: "Register New Rescuer", state: {} },
+            { url: "/operator/addCitizen", text: "Register New Citizen", state: {} },
+            { url: "/operator/users/operators", text: "Manage Operators", state: {} },
+            { url: "/operator/users/rescuers", text: "Manage Rescue Teams", state: {} },
+            { url: "/operator/users/citizens", text: "Manage Citizens", state: {} },
+        ]} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
         <main className="min-h-screen w-full bg-gray-50 p-4 md:p-8">
 
         {/* Header */}
@@ -160,7 +166,7 @@ export default function OperatorDashboard() {
             <StatCard
             title="Available Resources"
             value={overview.availableResources}
-            subtitle={`${overview.remainingPercentage}% inventory remaining`}
+            subtitle={`${(overview.availableResources / overview.totalResources * 100).toFixed(3)}% inventory remaining`} // take upto 2 decimal places
             icon="✅"
             color="bg-green-100"
             />
@@ -381,26 +387,41 @@ export default function OperatorDashboard() {
         {/* System Statistics */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
 
-            <div className="bg-white border rounded-xl p-5">
-            <p className="text-gray-500 text-sm">Registered Operators</p>
-            <h2 className="text-2xl font-bold mt-2 text-gray-800">
-                {overview.totalOperators}
-            </h2>
-            </div>
+            <Link href="/operator/users/operators"
+                className="block bg-white border rounded-xl p-5 hover:shadow-lg hover:border-blue-400 transition cursor-pointer"
+            >
+                <p className="text-gray-500 text-sm">Registered Operators</p>
+                <h2 className="text-2xl font-bold mt-2 text-gray-800">
+                    {overview.totalOperators}
+                </h2>
+                <p className="text-xs text-blue-600 mt-3">
+                    Manage Operators →
+                </p>
+            </Link>
 
-            <div className="bg-white border rounded-xl p-5">
-            <p className="text-gray-500 text-sm">Registered Rescue Teams</p>
-            <h2 className="text-2xl font-bold mt-2 text-gray-800">
-                {overview.totalRescuers}
-            </h2>
-            </div>
+            <Link href="/operator/users/rescuers"
+                className="block bg-white border rounded-xl p-5 hover:shadow-lg hover:border-blue-400 transition cursor-pointer"
+            >
+                <p className="text-gray-500 text-sm">Registered Rescue Teams</p>
+                <h2 className="text-2xl font-bold mt-2 text-gray-800">
+                    {overview.totalRescuers}
+                </h2>
+                <p className="text-xs text-blue-600 mt-3">
+                        Manage Rescue Teams →
+                </p>
+            </Link>
 
-            <div className="bg-white border rounded-xl p-5">
+            <Link href="/operator/users/citizens"
+                className="block bg-white border rounded-xl p-5 hover:shadow-lg hover:border-blue-400 transition cursor-pointer"
+            >
             <p className="text-gray-500 text-sm">Registered Citizens</p>
             <h2 className="text-2xl font-bold mt-2 text-gray-800">
                 {overview.totalCitizens}
             </h2>
-            </div>
+            <p className="text-xs text-blue-600 mt-3">
+                    Manage Citizens →
+                </p>
+            </Link>
 
         </section>
 

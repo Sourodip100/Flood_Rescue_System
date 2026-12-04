@@ -24,25 +24,11 @@ import Link from "next/link";
 export default function Navbar() {
     return (
         <nav className="flex flex-wrap justify-center gap-3 sm:gap-6 items-center px-3 py-3 bg-gray-800 text-white rounded-lg">
-            <Link href="/" className="hover:text-blue-400 transition-colors">
-                Home
-            </Link>
-
-            <Link href="/services" className="hover:text-blue-400 transition-colors">
-                Services
-            </Link>
-
-            <Link href="/products" className="hover:text-blue-400 transition-colors">
-                Products
-            </Link>
-
-            <Link href="/contact" className="hover:text-blue-400 transition-colors">
-                Contact Us
-            </Link>
-
-            <Link href="/about" className="hover:text-blue-400 transition-colors">
-                About Us
-            </Link>
+            <Link href="/" className="hover:text-blue-400 transition-colors">Home</Link>
+            <Link href="/services" className="hover:text-blue-400 transition-colors">Services</Link>
+            <Link href="/products" className="hover:text-blue-400 transition-colors">Products</Link>
+            <Link href="/contact" className="hover:text-blue-400 transition-colors">Contact Us</Link>
+            <Link href="/about" className="hover:text-blue-400 transition-colors">About Us</Link>
         </nav>
     );
 }

@@ -4,16 +4,7 @@ import prisma from "@/lib/db";
 
 export async function GET() {
   try {
-    const [
-      resources,
-      totalRequests,
-      activeRequests,
-      successfulRescues,
-      totalOperators,
-      totalRescuers,
-      totalCitizens,
-      recentRescues,
-    ] = await Promise.all([
+    const [resources,totalRequests,activeRequests,successfulRescues,totalOperators,totalRescuers,totalCitizens,recentRescues,] = await Promise.all([
       prisma.resource.findMany({
         orderBy: {
           name: "asc",
