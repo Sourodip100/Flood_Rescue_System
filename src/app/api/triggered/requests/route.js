@@ -547,10 +547,212 @@ function normalizeResourceName(name) {
 // 5. CALCULATE REQUIREMENTS FOR A CLUSTER
 // --------------------------------------------------
 
+// function calculateRequirements(requests) {
+//     const requirements = {
+//         boatCapacity: 0,
+//         resources: {}
+//     };
+
+//     function addResource(name, quantity) {
+//         requirements.resources[name] =
+//             (requirements.resources[name] || 0) + quantity;
+//     }
+
+//     for (const request of requests) {
+//         const types = request.emergencyType.map(type =>
+//             String(type).trim().toUpperCase().replace(/[\s-]+/g, "_")
+//         );
+
+//         const people = Math.max(0, request.peopleAffected);
+
+//         // Evacuation / water rescue
+//         if (types.includes("EVACUATION") || types.includes("RESCUE")) {
+//             requirements.boatCapacity += people;
+//             addResource("LIFE_JACKET", people);
+//         }
+
+//         // Food
+//         if (types.includes("FOOD")) {
+//             addResource("FOOD_SUPPLY", people);
+//         }
+
+//         // Drinking water
+//         if (
+//             types.includes("DRINKING_WATER") ||
+//             types.includes("WATER")
+//         ) {
+//             addResource("WATER_SUPPLY", people);
+//         }
+
+//         // Medical assistance
+//         if (
+//             types.includes("MEDICAL_ASSISTANCE") ||
+//             types.includes("MEDICAL")
+//         ) {
+//             addResource("MEDICAL_KIT", 1);
+//         }
+
+//         // First aid
+//         if (types.includes("FIRST_AID")) {
+//             addResource("RESCUE_KIT", 1);
+//         }
+
+//         // Shelter
+//         if (types.includes("SHELTER")) {
+//             addResource("BLANKET", people);
+//         }
+
+//         // Clothing
+//         if (types.includes("CLOTHING")) {
+//             addResource("CLOTHING", people);
+//         }
+
+//         // Baby supplies
+//         if (types.includes("BABY_SUPPLIES")) {
+//             addResource("BABY_SUPPLIES", 1);
+//         }
+
+//         // Hygiene
+//         if (types.includes("HYGIENE")) {
+//             addResource("SANITARY_KIT", people);
+//         }
+//     }
+
+//     return requirements;
+// }
+
+// --------------------------------------------------
+// 5. EMERGENCY TYPE NORMALIZATION
+// --------------------------------------------------
+
+function normalizeEmergencyType(type) {
+    return String(type ?? "")
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "_");
+}
+
+
+// --------------------------------------------------
+// 6. EMERGENCY RESOURCE MAPPING
+// --------------------------------------------------
+
+const EMERGENCY_RESOURCE_MAP = {
+    FLOOD_RESCUE: {
+        boatCapacityPerPerson: true,
+        resources: {
+            LIFE_JACKET: "PER_PERSON",
+            RESCUE_ROPE: 1
+        }
+    },
+
+    EMERGENCY_EVACUATION: {
+        boatCapacityPerPerson: true,
+        resources: {
+            LIFE_JACKET: "PER_PERSON"
+        }
+    },
+
+    MEDICAL_EMERGENCY: {
+        resources: {
+            MEDICAL_KIT: 1,
+            RESCUE_KIT: 1
+        }
+    },
+
+    FOOD: {
+        resources: {
+            FOOD_SUPPLY: "PER_PERSON"
+        }
+    },
+
+    SHELTER_ASSISTANCE: {
+        resources: {
+            BLANKET: "PER_PERSON"
+        }
+    },
+
+    DRINKING_WATER_ASSISTANCE: {
+        resources: {
+            WATER_SUPPLY: "PER_PERSON"
+        }
+    },
+
+    MISSING_PERSON: {
+        resources: {
+            RESCUE_KIT: 1,
+            RESCUE_ROPE: 1,
+            FLASHLIGHT: 1,
+            BATTERY: 1
+        }
+    },
+
+    BOAT_RESCUE: {
+        boatCapacityPerPerson: true,
+        resources: {
+            LIFE_JACKET: "PER_PERSON",
+            RESCUE_ROPE: 1
+        }
+    },
+
+    "BABY_&_CHILD_ASSISTANCE": {
+        resources: {
+            BABY_SUPPLIES: 1
+        }
+    },
+
+    "SANITATION_&_HYGIENE_ASSISTANCE": {
+        resources: {
+            SANITARY_KIT: "PER_PERSON"
+        }
+    },
+
+    "CLOTHING_&_BLANKET_ASSISTANCE": {
+        resources: {
+            CLOTHING: "PER_PERSON",
+            BLANKET: "PER_PERSON"
+        }
+    },
+
+    OXYGEN_ASSISTANCE: {
+        resources: {
+            OXYGEN_CYLINDER: 1,
+            MEDICAL_KIT: 1
+        }
+    },
+
+    "ELECTRICITY_&_LIGHTING_ASSISTANCE": {
+        resources: {
+            FLASHLIGHT: 1,
+            BATTERY: 1
+        }
+    },
+
+    FUEL_ASSISTANCE: {
+        resources: {
+            FUEL: 1
+        }
+    },
+
+    SNAKE_OR_POISON: {
+        resources: {
+            MEDICAL_KIT: 1,
+            RESCUE_KIT: 1
+        }
+    }
+};
+
+
+// --------------------------------------------------
+// 7. CALCULATE REQUIREMENTS FOR A CLUSTER
+// --------------------------------------------------
+
 function calculateRequirements(requests) {
+
     const requirements = {
         boatCapacity: 0,
-        resources: {}
+        resources: {},
+        unmappedTypes: []
     };
 
     function addResource(name, quantity) {
@@ -559,62 +761,65 @@ function calculateRequirements(requests) {
     }
 
     for (const request of requests) {
-        const types = request.emergencyType.map(type =>
-            String(type).trim().toUpperCase().replace(/[\s-]+/g, "_")
+
+        const emergencyTypes = Array.isArray(request.emergencyType)
+            ? request.emergencyType
+            : [];
+
+        const people = Math.max(
+            0,
+            Number(request.peopleAffected) || 0
         );
 
-        const people = Math.max(0, request.peopleAffected);
+        // Avoid counting the same people twice for boat capacity
+        let requiresBoat = false;
 
-        // Evacuation / water rescue
-        if (types.includes("EVACUATION") || types.includes("RESCUE")) {
+        // Avoid counting the same per-person resource twice
+        // when multiple selected emergencies need that resource.
+        const requestResources = {};
+
+        for (const emergency of emergencyTypes) {
+
+            const type = normalizeEmergencyType(emergency);
+
+            const mapping = EMERGENCY_RESOURCE_MAP[type];
+
+            if (!mapping) {
+                if (!requirements.unmappedTypes.includes(type)) {
+                    requirements.unmappedTypes.push(type);
+                }
+
+                continue;
+            }
+
+            if (mapping.boatCapacityPerPerson) {
+                requiresBoat = true;
+            }
+
+            for (const [resource, quantity] of Object.entries(
+                mapping.resources || {}
+            )) {
+
+                const requiredQuantity =
+                    quantity === "PER_PERSON"
+                        ? people
+                        : quantity;
+
+                requestResources[resource] = Math.max(
+                    requestResources[resource] || 0,
+                    requiredQuantity
+                );
+            }
+        }
+
+        if (requiresBoat) {
             requirements.boatCapacity += people;
-            addResource("LIFE_JACKET", people);
         }
 
-        // Food
-        if (types.includes("FOOD")) {
-            addResource("FOOD_SUPPLY", people);
-        }
-
-        // Drinking water
-        if (
-            types.includes("DRINKING_WATER") ||
-            types.includes("WATER")
-        ) {
-            addResource("WATER_SUPPLY", people);
-        }
-
-        // Medical assistance
-        if (
-            types.includes("MEDICAL_ASSISTANCE") ||
-            types.includes("MEDICAL")
-        ) {
-            addResource("MEDICAL_KIT", 1);
-        }
-
-        // First aid
-        if (types.includes("FIRST_AID")) {
-            addResource("RESCUE_KIT", 1);
-        }
-
-        // Shelter
-        if (types.includes("SHELTER")) {
-            addResource("BLANKET", people);
-        }
-
-        // Clothing
-        if (types.includes("CLOTHING")) {
-            addResource("CLOTHING", people);
-        }
-
-        // Baby supplies
-        if (types.includes("BABY_SUPPLIES")) {
-            addResource("BABY_SUPPLIES", 1);
-        }
-
-        // Hygiene
-        if (types.includes("HYGIENE")) {
-            addResource("SANITARY_KIT", people);
+        for (const [resource, quantity] of Object.entries(
+            requestResources
+        )) {
+            addResource(resource, quantity);
         }
     }
 
@@ -627,6 +832,15 @@ function calculateRequirements(requests) {
 // --------------------------------------------------
 
 function canHandleCluster(rescuer, requirements) {
+    // Reject automatically if an emergency is not mapped
+    if (requirements.unmappedTypes.length > 0) {
+        console.warn(
+            "Unmapped emergency types:",
+            requirements.unmappedTypes
+        );
+
+        return false;
+    }
     // Check boat capacity
     if (rescuer.boatCapacity < requirements.boatCapacity) {
         return false;
@@ -806,6 +1020,7 @@ export async function POST(request) {
                 // No suitable team available
 
                 if (!selected) {
+
                     await tx.rescueRequest.updateMany({
                         where: {
                             id: { in: cluster.requestIds },
@@ -820,7 +1035,16 @@ export async function POST(request) {
                     unassignedClusters.push({
                         clusterId: cluster.clusterId,
                         requestIds: cluster.requestIds,
-                        reason: "No available rescuer has sufficient capacity and resources."
+
+                        reason: requirements.unmappedTypes.length > 0
+                            ? "Some emergency types have no resource mapping."
+                            : "No available rescuer has sufficient capacity and resources.",
+
+                        unmappedTypes: requirements.unmappedTypes,
+
+                        requiredBoatCapacity: requirements.boatCapacity,
+
+                        requiredResources: requirements.resources
                     });
 
                     continue;
