@@ -1092,7 +1092,35 @@ export async function POST(request) {
 
                 // STEP 6: Assign requests to the rescuer
 
-                await tx.rescueRequest.updateMany({
+                // await tx.rescueRequest.updateMany({
+                //     where: {
+                //         id: { in: cluster.requestIds },
+                //         status: "PROCESSING"
+                //     },
+
+                //     data: {
+                //         status: "ASSIGNED",
+                //         rescuerId: rescuer.id
+                //     }
+                // });
+
+                // // STEP 7: Create one deployment per request
+
+                // await tx.deployment.createMany({
+                //     data: cluster.requestIds.map(requestId => ({
+                //         requestId,
+                //         rescuerId: rescuer.id,
+                //         resourcesUsed: [],
+                //         notes: `Automatically assigned to cluster ${cluster.clusterId}.`
+                //     }))
+                // });
+
+
+
+
+                // STEP 6: Assign requests to the rescuer
+
+                const assignedRequests = await tx.rescueRequest.updateManyAndReturn({
                     where: {
                         id: { in: cluster.requestIds },
                         status: "PROCESSING"
@@ -1101,19 +1129,48 @@ export async function POST(request) {
                     data: {
                         status: "ASSIGNED",
                         rescuerId: rescuer.id
+                    },
+
+                    select: {
+                        id: true,
+                        pin: true
                     }
+                });
+
+                // Ensure all requests in this cluster were assigned
+
+                if (assignedRequests.length !== cluster.requestIds.length) {
+                    throw new Error(
+                        `Failed to assign all requests in cluster ${cluster.clusterId}.`
+                    );
+                }
+
+                // STEP 6.5: Create notifications for the rescuer
+
+                await tx.notification.createMany({
+                    data: assignedRequests.map(request => ({
+                        title: "New Rescue Request Assigned!",
+                        message: `You have been assigned rescue request #${request.id}. Location: ${request.pin}.`,
+                        type: "RESCUE_ASSIGNED",
+                        rescuerId: rescuer.id,
+                        requestId: request.id
+                    }))
                 });
 
                 // STEP 7: Create one deployment per request
 
                 await tx.deployment.createMany({
-                    data: cluster.requestIds.map(requestId => ({
-                        requestId,
+                    data: assignedRequests.map(request => ({
+                        requestId: request.id,
                         rescuerId: rescuer.id,
                         resourcesUsed: [],
                         notes: `Automatically assigned to cluster ${cluster.clusterId}.`
                     }))
                 });
+
+
+
+
 
                 deploymentResults.push({
                     clusterId: cluster.clusterId,

@@ -95,6 +95,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { z } from "zod";
 import Header from "@/components/Header";
+import Link from "next/link";
 
 // Zod validation schema
 const loginSchema = z.object({
@@ -245,7 +246,7 @@ export default function Login() {
                     {/* Right section - Login form */}
                     <section className="bg-white rounded-3xl shadow-xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
 
-                        <div className="mb-7">
+                        <div className="mb-4">
                             <p className="text-cyan-600 font-bold uppercase tracking-widest text-sm mb-2">
                                 Welcome Back
                             </p>
@@ -260,7 +261,7 @@ export default function Login() {
                         </div>
 
                         {/* Role selection */}
-                        <div className="mb-7">
+                        <div className="mb-4">
                             <label className="block text-sm font-bold text-slate-700 mb-3">
                                 Login As
                             </label>
@@ -279,14 +280,14 @@ export default function Login() {
                                             }));
                                             setMessage("");
                                         }}
-                                        className={`flex flex-col items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all duration-200
+                                        className={`flex flex-col items-center justify-center gap-2 p-2 rounded-xl border-2 transition-all duration-200
                                             ${
                                                 role === item.name
                                                     ? "border-cyan-500 bg-cyan-50 text-cyan-700 shadow-sm"
                                                     : "border-slate-200 bg-white text-slate-500 hover:border-cyan-300 hover:bg-slate-50"
                                             }`}
                                     >
-                                        <i className={`${item.icon} text-xl`} />
+                                        <i className={`${item.icon} text-lg`} />
 
                                         <span className="font-bold text-sm">
                                             {item.name}
@@ -341,7 +342,7 @@ export default function Login() {
                                             }
                                         }}
                                         onBlur={() => validateField("email", mail)}
-                                        className="w-full p-3 outline-none bg-transparent text-slate-800"
+                                        className="w-full p-2 outline-none bg-transparent text-slate-800"
                                     />
                                 </div>
 
@@ -384,7 +385,7 @@ export default function Login() {
                                             }
                                         }}
                                         onBlur={() => validateField("password", pass)}
-                                        className="w-full p-3 outline-none bg-transparent text-slate-800"
+                                        className="w-full p-2 outline-none bg-transparent text-slate-800"
                                     />
 
                                     <button
@@ -438,8 +439,10 @@ export default function Login() {
                             </button>
                         </form>
 
+
                         {/* Registration link */}
-                        <div className="mt-7 pt-6 border-t border-slate-200 text-center">
+                        <div className="mt-4 pt-6 border-t border-slate-200 text-center">
+                        <div className="flex justify-between items-center mt-1">
                             <p className="text-slate-600">
                                 Don't have an account?
                                 <a
@@ -449,8 +452,18 @@ export default function Login() {
                                     Register Here
                                 </a>
                             </p>
+                            {role === "Citizen" && (
+                                <div className="text-right">
+                                    <Link
+                                        href="/auth/forgot-password"
+                                        className="ml-2 font-bold text-cyan-700 hover:text-cyan-900 hover:underline"
+                                    >
+                                        Forgot Password?
+                                    </Link>
+                                </div>
+                            )}
                         </div>
-
+                        </div>
                         <p className="text-center text-xs text-slate-400 mt-6">
                             Flood Rescue System | Your Safety Matters
                         </p>

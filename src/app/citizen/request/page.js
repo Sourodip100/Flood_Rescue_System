@@ -8,6 +8,7 @@ import SlideBar from "@/components/Slidebar";
 export default function Request() {
     const router = useRouter();
     // const [position, setPosition] = useState("");
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [formData, setFormData] = useState({
         name: "",
         pin: "",
@@ -71,19 +72,26 @@ export default function Request() {
             }
         });
     }
+    const sidebarItems = [
+        { url: "/citizen", text: "Dashboard" },
+        { url: "/citizen/request", text: "Create Request" },
+        { url: "/citizen/myRequests", text: "My Requests" },
+    ];
+
+
     return (
         
 <>
-    <Header>
+    <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
         <button className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg shadow-md transition" onClick={() => handleLogout()}> Log Out </button>
     </Header>
 
     <main className="min-h-screen bg-slate-100 p-4 sm:p-6 flex flex-row gap-4">
-        <SlideBar array={[
-            { url: "/citizen", text: "Dashboard", state: {} },
-            { url: "/citizen/request", text: "Create Request", state: {} },
-            { url: "/citizen/myRequests", text: "My Requests", state: {} },
-        ]} />
+        <SlideBar
+            array={sidebarItems}
+            isOpen={sidebarOpen}
+            onNavigate={() => setSidebarOpen(false)}
+        />
         <div className="flex-1 min-w-0">
             <div className="mb-6">
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
+import Map from "@/components/Map";
+import NotificationBell from "@/components/NotificationBell";
 
 const sidebarItems = [
     { text: "Dashboard", url: "/rescuer" },
@@ -160,30 +162,78 @@ function TaskCard({ task, onUpdate, onComplete, updating, resources = [], rescue
                     <p className="text-sm text-gray-500">Request ID: #{task.id}</p>
                 </div>
                 <StatusBadge status={task.status} />
-                {/* <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        item.urgency === "CRITICAL"
-                            ? "bg-red-100 text-red-700"
-                            : item.urgency === "HIGH"
-                            ? "bg-orange-100 text-orange-700"
-                            : item.urgency === "MEDIUM"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
-                    }`}>
-                        {item.urgency} PRIORITY
-                </span> */}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
-                <p><i className="fa-solid fa-location-dot mr-2 text-red-500"></i>{task.pin || "Location not available"}</p>
-                <p><i className="fa-solid fa-users mr-2 text-blue-500"></i>{task.peopleAffected} people affected</p>
-                <p><i className="fa-solid fa-triangle-exclamation mr-2 text-orange-500"></i>Urgency: {task.urgency || "MEDIUM"}</p>
-                {task.createdAt && <p><i className="fa-regular fa-clock mr-2"></i>{new Date(task.createdAt).toLocaleString()}</p>}
+            {/* <div className="flex">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600 w-1/2">
+                    <p><i className="fa-solid fa-location-dot mr-2 text-red-500"></i>{task.pin || "Location not available"}</p>
+                    <p><i className="fa-solid fa-users mr-2 text-blue-500"></i>{task.peopleAffected} people affected</p>
+                    <p><i className="fa-solid fa-triangle-exclamation mr-2 text-orange-500"></i>Urgency: {task.urgency || "MEDIUM"}</p>
+                    {task.createdAt && <p><i className="fa-regular fa-clock mr-2"></i>{new Date(task.createdAt).toLocaleString()}</p>}
+                </div>
+                <div>
+                    <Map targets={[{latitude: rescuerPosition.latitude, longitude: rescuerPosition.longitude},{latitude: task.latitude,longitude: task.longitude}]} >
+                        <img src={"https://www.dreamstime.com/location-symbols-using-map-pointers-d-web-environment-location-symbols-using-map-pointers-d-web-environment-image347703457"} alt="Rescuer" className="w-6 h-6" />
+                        <p className="text-xs text-gray-500">Show directions</p>
+                    </Map>
+                </div>
+            </div> */}
+            <div className="flex flex-col sm:flex-row gap-4 items-stretch">
+
+                {/* LEFT: Rescue Details */}
+                <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm text-gray-600 content-center">
+                    <p className="flex items-center"><i className="fa-solid fa-location-dot mr-2 text-red-500"></i><span>{task.pin || "Location not available"}</span></p>
+                    <p className="flex items-center"><i className="fa-solid fa-users mr-2 text-blue-500"></i><span>{task.peopleAffected} people affected</span></p>
+                    <p className="flex items-center"><i className="fa-solid fa-triangle-exclamation mr-2 text-orange-500"></i><span>Urgency: {task.urgency || "MEDIUM"}</span></p>
+                    {task.createdAt && (
+                        <p className="flex items-center">
+                            <i className="fa-regular fa-clock mr-2 text-gray-400"></i>
+                            <span>{new Date(task.createdAt).toLocaleString()}</span>
+                        </p>
+                    )}
+                </div>
+
+                {/* RIGHT: Clickable Map Preview */}
+                <div></div>
+                <a href={`https://www.google.com/maps/dir/?api=1&origin=${rescuerPosition.latitude},${rescuerPosition.longitude}&destination=${task.latitude},${task.longitude}&travelmode=driving`} target="_blank" rel="noopener noreferrer" 
+                className="w-full sm:w-52 h-26 sm:h-22 shrink-0 relative rounded-xl overflow-hidden border shadow-sm block group">
+                    <div className="absolute inset-0 bg-[#e8eee5]">
+                        <svg viewBox="0 0 300 160" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                            <path d="M0 0 L100 0 L70 55 L0 75Z" fill="#d5e8ce" />
+                            <path d="M210 80 L300 50 L300 160 L190 160Z" fill="#d5e8ce" />
+
+                            <path d="M-20 120 L320 30" stroke="white" strokeWidth="13" fill="none" />
+                            <path d="M80 -20 L180 180" stroke="white" strokeWidth="11" fill="none" />
+                            <path d="M-20 45 L320 125" stroke="white" strokeWidth="8" fill="none" />
+
+                            {/* Main road */}
+                            <path d="M-20 145 L320 65" stroke="#f8d99a" strokeWidth="7" fill="none" />
+                            <path d="M-20 145 L320 65" stroke="white" strokeWidth="2" fill="none" />
+
+                            {/* Route */}
+                            <path d="M75 105 Q140 65 220 55" stroke="#2563eb" strokeWidth="4" strokeDasharray="6 4" fill="none"/>
+                            <circle cx="75" cy="105" r="8" fill="#2563eb" stroke="white" strokeWidth="3" />
+                            <circle cx="220" cy="55" r="9" fill="#dc2626" stroke="white" strokeWidth="3" />
+                        </svg>
+                    </div>
+
+                    {/* Bottom overlay */}
+                    <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-3 py-2 text-white text-xs font-semibold bg-gradient-to-t from-black/80 to-transparent">
+                        <span>
+                            <i className="fa-solid fa-map-location-dot mr-1"></i>
+                            View Route
+                        </span>
+                        <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                    </div>
+                </a>
             </div>
+
             {task.emergencyType?.length > 0 && <div className="flex flex-wrap gap-2">{task.emergencyType.map(type => <span key={type} className="bg-orange-50 text-orange-700 px-2 py-1 rounded text-xs">{type}</span>)}</div>}
             {task.description && <p className="text-sm text-gray-600 border-t pt-3">{task.description}</p>}
             <div className="text-sm text-gray-500 border-t pt-3">
                 {task.latitude != null && task.longitude != null ? <>Coordinates: {Number(task.latitude).toFixed(4)}, {Number(task.longitude).toFixed(4)}</> : "Coordinates unavailable"}
                 {distance != null && <p className="mt-1 font-semibold text-blue-700">Approx. distance: {distance.toFixed(2)} km<span className="block font-normal text-xs text-gray-400">Straight-line distance, not road or water-route distance.</span></p>}
             </div>
+
             {isAssigned && <div className="flex justify-end border-t pt-3">
             <button onClick={() => onUpdate(task.id, "IN_PROGRESS")} disabled={updating} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm">{updating ? "Updating..." : "Start Rescue"}</button>
             </div>}
@@ -527,7 +577,11 @@ export default function RescuerDashboard() {
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)} />
+            <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
+                <div className="flex items-center gap-4">
+                    <NotificationBell />
+                </div>
+            </Header>
 
             <div className="flex flex-col md:flex-row gap-4 p-4">
                 <Slidebar array={sidebarItems} isOpen={sidebarOpen} />

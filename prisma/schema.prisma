@@ -108,7 +108,7 @@ model RescueRequest {
   rescuer Rescuer? @relation("AssignedRescuer", fields: [rescuerId], references: [id])
 
   deployments Deployment[]
-
+  notifications Notification[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -130,7 +130,7 @@ model Rescuer {
   // Relationships
   assignedRequests RescueRequest[] @relation("AssignedRescuer")
   deployments      Deployment[]
-
+  notifications Notification[]
   createdAt DateTime @default(now())
 }
 
@@ -164,4 +164,22 @@ model Deployment {
   notes       String?
   deployedAt  DateTime  @default(now())
   completedAt DateTime?
+}
+model Notification {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String
+  type      String   @default("RESCUE_ASSIGNED")
+  isRead    Boolean  @default(false)
+
+  rescuerId Int
+  rescuer   Rescuer  @relation(fields: [rescuerId], references: [id], onDelete: Cascade)
+
+  requestId Int?
+  request   RescueRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([rescuerId, isRead])
+  @@index([createdAt])
 }
