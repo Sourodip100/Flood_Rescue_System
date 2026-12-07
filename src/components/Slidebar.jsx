@@ -18,7 +18,6 @@
 
 
 
-
 "use client";
 
 import Link from "next/link";
@@ -43,7 +42,7 @@ export default function SlideBar({ array = [], isOpen = false }) {
             }
             slide-bar ${
                 isOpen ? "block" : "hidden"
-            } w-full md:w-64 shrink-0 bg-gray-800 text-white rounded-lg p-4 shadow-md h-screen col-start-1 row-start-1 z-10`}>
+            } w-full md:w-64 shrink-0 bg-gray-800 text-white rounded-lg p-4 shadow-md h-screen col-start-1 row-start-1 z-40`}>
             <nav className="flex flex-col gap-3">
                 {array.map((item) => {
                     const active = pathname === item.url;

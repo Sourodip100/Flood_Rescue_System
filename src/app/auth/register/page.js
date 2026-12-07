@@ -128,7 +128,7 @@ export default function Register() {
                 return;
             }
 
-            alert("Registration successful! You can now log in.");
+            alert("Registration successful!");
 
             router.push("/citizen");
         } catch (error) {

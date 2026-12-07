@@ -171,8 +171,8 @@ export default function Header({
     return (
         <>
 
-        <header className="fixed top-0 left-0 w-full h-18 flex items-center justify-between gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-5 shadow-lg z-50">
-
+        <header className="fixed top-0 left-0 w-full min-h-18 flex fles-col md:flex-row md:items-center justify-between gap-2 md:gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-3 md:p-5 shadow-lg z-50">
+        <div className="flex items-center justify-between w-full md:w-auto">
             <div className="flex items-center gap-3">
                 {showMenu && (
                     <button
@@ -191,8 +191,17 @@ export default function Header({
                 </Link>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 md:hidden">
+                <ThemeToggle />
+                {children}
+            </div>
+            </div>
+            <div className="w-full md:w-auto flex items-center justify-center">
                 <Navbar />
+            </div>
+
+            <div className="hidden md:flex items-center gap-3">
+                {/* <Navbar /> */}
                 <ThemeToggle />
                 {children}
             </div>
