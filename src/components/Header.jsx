@@ -170,7 +170,7 @@ export default function Header({
 
     return (
         <>
-        <header className="fixed top-0 left-0 w-full flex flex-col h-18 md:flex-row md:items-center justify-between gap-2 md:gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-3 md:p-5 shadow-lg z-50">
+        <header className="fixed top-0 left-0 w-full flex flex-col md:h-18 md:flex-row md:items-center justify-between gap-2 md:gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-3 md:p-5 shadow-lg z-50">
             <div className="flex items-center justify-between w-full md:w-auto">
 
                 <div className="flex items-center gap-3">
