@@ -170,43 +170,46 @@ export default function Header({
 
     return (
         <>
+        <header className="fixed top-0 left-0 w-full flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-3 md:p-5 shadow-lg z-50">
+            <div className="flex items-center justify-between w-full md:w-auto">
 
-        <header className="fixed top-0 left-0 w-full md:h-18 flex fles-col md:flex-row md:items-center justify-between gap-2 md:gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-3 md:p-5 shadow-lg z-50">
-        <div className="flex items-center justify-between w-full md:w-auto">
-            <div className="flex items-center gap-3">
-                {showMenu && (
-                    <button
-                        type="button"
-                        onClick={handleMenuClick}
-                        aria-label="Toggle sidebar"
-                        aria-expanded={menuOpen}
-                        className="p-2 rounded-lg hover:bg-slate-700 dark:hover:bg-gray-800"
-                    >
-                        <i className="fa-solid fa-bars text-2xl"></i>
-                    </button>
-                )}
+                <div className="flex items-center gap-3">
+                    {showMenu && (
+                        <button
+                            type="button"
+                            onClick={handleMenuClick}
+                            aria-label="Toggle sidebar"
+                            aria-expanded={menuOpen}
+                            className="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-gray-800"
+                        >
+                            <i className="fa-solid fa-bars text-2xl"></i>
+                        </button>
+                    )}
 
-                <Link href="/" className="text-3xl font-extrabold tracking-wide">
-                    FRS<span className="text-cyan-400">.</span>
-                </Link>
+                    <Link href="/" className="text-3xl font-extrabold tracking-wide">
+                        FRS<span className="text-cyan-400">.</span>
+                    </Link>
+                </div>
+
+
+                <div className="flex items-center gap-3 md:hidden">
+                    <ThemeToggle />
+                    {children}
+                </div>
+
             </div>
 
-            <div className="flex items-center gap-3 md:hidden">
-                <ThemeToggle />
-                {children}
-            </div>
-            </div>
-            <div className="w-full md:w-auto flex items-center justify-center">
+            <div className="w-full md:w-auto md:absolute md:left-1/2 md:-translate-x-1/2">
                 <Navbar />
             </div>
 
+
             <div className="hidden md:flex items-center gap-3 ml-auto">
-                {/* <Navbar /> */}
                 <ThemeToggle />
                 {children}
             </div>
+
         </header>
-        <div className="h-[4.5rem]" />
         </>
     );
 }

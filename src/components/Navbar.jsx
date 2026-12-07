@@ -23,7 +23,7 @@ import Link from "next/link";
 
 export default function Navbar() {
     return (
-        <nav className="flex flex-wrap justify-center gap-3 sm:gap-6 items-center px-3 py-3 bg-gray-800 text-white rounded-lg whitespace-nowrap text-sm sm:text-base overflow-x-auto">
+        <nav className="w-full flex flex-row flex-nowrap justify-between md:justify-center items-center gap-2 sm:gap-6 px-5 py-3 bg-gray-800 text-white rounded-lg overflow-x-auto whitespace-nowrap text-xs sm:text-sm md:text-base">
             <Link href="/" className="hover:text-blue-400 transition-colors">Home</Link>
             <Link href="/services" className="hover:text-blue-400 transition-colors">Services</Link>
             <Link href="/products" className="hover:text-blue-400 transition-colors">Products</Link>
