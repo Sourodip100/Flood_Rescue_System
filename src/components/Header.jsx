@@ -87,11 +87,74 @@
 
 
 
+// "use client";
+
+// import { useState } from "react";
+// import Link from "next/link";
+// import Navbar from "./Navbar";
+// import ThemeToggle from "./ThemeToggle";
+
+// export default function Header({
+//     children,
+//     onMenuClick,
+//     showMenu = false
+// }) {
+//     const [menuOpen, setMenuOpen] = useState(false);
+
+//     function handleMenuClick() {
+//         setMenuOpen((previous) => !previous);
+//         onMenuClick?.();
+//     }
+
+//     return (
+//         <>
+
+//         <header className="fixed top-0 left-0 w-full h-18 flex items-center justify-between gap-4 bg-slate-900 text-white p-5 shadow-lg z-50">
+
+//             <div className="flex items-center gap-3">
+//                 {showMenu && (
+//                     <button
+//                         type="button"
+//                         onClick={handleMenuClick}
+//                         aria-label="Toggle sidebar"
+//                         aria-expanded={menuOpen}
+//                         className="p-2 rounded-lg hover:bg-slate-700"
+//                     >
+//                         <i className="fa-solid fa-bars text-2xl"></i>
+//                     </button>
+//                 )}
+
+//                 <Link href="/" className="text-3xl font-extrabold tracking-wide">
+//                     FRS<span className="text-cyan-400">.</span>
+//                 </Link>
+//                 <ThemeToggle />
+//             </div>
+
+//             <div className="flex items-center gap-3">
+//                 <Navbar />
+//                 {children}
+//             </div>
+//         </header>
+//         <div className="h-[4.5rem]" />
+//         </>
+//     );
+// }
+
+
+
+
+
+
+
+
+
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import Navbar from "./Navbar";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header({
     children,
@@ -108,7 +171,7 @@ export default function Header({
     return (
         <>
 
-        <header className="fixed top-0 left-0 w-full h-18 flex items-center justify-between gap-4 bg-slate-900 text-white px-5 shadow-lg z-50">
+        <header className="fixed top-0 left-0 w-full h-18 flex items-center justify-between gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-5 shadow-lg z-50">
 
             <div className="flex items-center gap-3">
                 {showMenu && (
@@ -117,7 +180,7 @@ export default function Header({
                         onClick={handleMenuClick}
                         aria-label="Toggle sidebar"
                         aria-expanded={menuOpen}
-                        className="p-2 rounded-lg hover:bg-slate-700"
+                        className="p-2 rounded-lg hover:bg-slate-700 dark:hover:bg-gray-800"
                     >
                         <i className="fa-solid fa-bars text-2xl"></i>
                     </button>
@@ -130,6 +193,7 @@ export default function Header({
 
             <div className="flex items-center gap-3">
                 <Navbar />
+                <ThemeToggle />
                 {children}
             </div>
         </header>

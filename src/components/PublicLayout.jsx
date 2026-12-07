@@ -4,7 +4,14 @@ import Link from "next/link";
 export default function PublicLayout({ children }) {
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col">
-            <Header />
+            <Header>
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+                    <Link href="/auth/login">Login</Link>
+                </button>
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+                    <Link href="/auth/register">Register</Link>
+                </button>
+            </Header>
 
             <main className="flex-1">
                 {children}

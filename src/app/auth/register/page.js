@@ -130,7 +130,7 @@ export default function Register() {
 
             alert("Registration successful! You can now log in.");
 
-            router.push("/auth/login");
+            router.push("/citizen");
         } catch (error) {
             console.error("Registration error:", error);
             alert("Something went wrong. Please try again.");

@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
 import Map from "@/components/Map";
 import NotificationBell from "@/components/NotificationBell";
+import { useRouter } from "next/navigation";
 
 const sidebarItems = [
     { text: "Dashboard", url: "/rescuer" },
@@ -281,10 +282,11 @@ export default function RescuerDashboard() {
     const [resourceAmounts, setResourceAmounts] = useState({});
     const [resourceLoading, setResourceLoading] = useState(null);
 
+    const router = useRouter();
     const lastSavedPosition = useRef(null);
     const locationUpdateInProgress = useRef(false);
     const noticeTimer = useRef(null);
-
+    
     const showNotice = (message) => {
         setNotice(message);
 
@@ -575,12 +577,26 @@ export default function RescuerDashboard() {
         );
     }
 
+    function handleLogout() {
+        fetch("/api/auth/logout", {
+            method: "GET"
+        }).then((res) => {
+            if (res.ok) {
+                alert("Logout successful");
+                router.push("/auth/login");
+            }
+            else {
+                alert("Logout failed");
+            }
+        });
+    }
     return (
         <div className="min-h-screen bg-gray-100">
             <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
                 <div className="flex items-center gap-4">
                     <NotificationBell />
                 </div>
+                <button className="bg-red-500 hover:bg-red-600 text-white font-semibold px-5 py-2 rounded-lg shadow-md transition" onClick={() => handleLogout()}> Log Out </button>
             </Header>
 
             <div className="flex flex-col md:flex-row gap-4 p-4">

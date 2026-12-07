@@ -126,7 +126,7 @@ export default function Page() {
 
                 {/* Main Content */}
                 <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-
+                
                     {/* Welcome Banner */}
                     <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-cyan-700 p-6 text-white shadow-lg sm:p-10">
 
