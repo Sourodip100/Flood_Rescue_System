@@ -1,18 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
 import Map from "@/components/Map";
 import NotificationBell from "@/components/NotificationBell";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { UserCircle } from "lucide-react";
 
 const sidebarItems = [
-    { text: "Dashboard", url: "/rescuer" },
-    { text: "Assigned Requests", url: "/rescuer#assigned" },
-    { text: "Ongoing Requests", url: "/rescuer#ongoing" },
-    { text: "Resource Inventory", url: "/rescuer#inventory" },
-    { text: "Rescue History", url: "/rescuer#history" },
+    { text: "Dashboard", url: "/rescuer?tab=overview" },
+    { text: "Assigned Requests", url: "/rescuer?tab=assigned" },
+    { text: "Ongoing Requests", url: "/rescuer?tab=ongoing" },
+    { text: "Resource Inventory", url: "/rescuer?tab=inventory" },
+    { text: "Rescue History", url: "/rescuer?tab=history" },
+    { text: "Profile", url: "/rescuer/profile" },
 ];
 
 const DEFAULT_UNITS = {
@@ -261,7 +264,7 @@ function TaskCard({ task, onUpdate, onComplete, updating, resources = [], rescue
     );
 }
 
-export default function RescuerDashboard() {
+function RescuerDashboard() {
     const [rescuer, setRescuer] = useState(null);
     const [assignedTasks, setAssignedTasks] = useState([]);
     const [ongoingTasks, setOngoingTasks] = useState([]);
@@ -286,7 +289,8 @@ export default function RescuerDashboard() {
     const lastSavedPosition = useRef(null);
     const locationUpdateInProgress = useRef(false);
     const noticeTimer = useRef(null);
-    
+    const searchParams = useSearchParams();
+    const tabParam = searchParams.get("tab");
     const showNotice = (message) => {
         setNotice(message);
 
@@ -382,24 +386,20 @@ export default function RescuerDashboard() {
 
     // Sidebar navigation and dashboard tab synchronization.
     useEffect(() => {
-        const syncTab = () => {
-            const tab = window.location.hash.replace("#", "");
+        const validTabs = [
+            "overview",
+            "assigned",
+            "ongoing",
+            "inventory",
+            "history"
+        ];
 
-            if (["assigned", "ongoing", "inventory", "history"].includes(tab)) {
-                setActiveTab(tab);
-            } else {
-                setActiveTab("overview");
-            }
-        };
-
-        syncTab();
-
-        window.addEventListener("hashchange", syncTab);
-
-        return () => {
-            window.removeEventListener("hashchange", syncTab);
-        };
-    }, []);
+        if (validTabs.includes(tabParam)) {
+            setActiveTab(tabParam);
+        } else {
+            setActiveTab("overview");
+        }
+    }, [tabParam]);
 
 
     // GPS tracking and database location updates.
@@ -596,6 +596,7 @@ export default function RescuerDashboard() {
                 <div className="flex items-center gap-4">
                     <NotificationBell />
                 </div>
+                <button onClick={() => router.push("/rescuer/profile")} className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition" aria-label="Toggle theme"><UserCircle size={22} /></button>
                 <button className="bg-red-500 hover:bg-red-600 text-white font-semibold px-5 py-2 rounded-lg shadow-md transition" onClick={() => handleLogout()}> Log Out </button>
             </Header>
 
@@ -736,7 +737,6 @@ export default function RescuerDashboard() {
                                             Waiting for GPS coordinates...
                                         </p>
                                     )}
-
                                     <p className="text-xs text-gray-400 mt-4">
                                         Keep this dashboard open to continue GPS tracking.
                                     </p>
@@ -866,14 +866,8 @@ export default function RescuerDashboard() {
                     {/* Resource inventory */}
                     {activeTab === "inventory" && (
                         <section id="inventory" className="space-y-4">
-                            <h2 className="text-xl font-bold text-gray-800">
-                                Resource Inventory
-                            </h2>
-
-                            <p className="text-sm text-gray-500">
-                                Manage the resources assigned to your rescue team.
-                            </p>
-
+                            <h2 className="text-xl font-bold text-gray-800">Resource Inventory</h2>
+                            <p className="text-sm text-gray-500">Manage the resources assigned to your rescue team.</p>
                             {resources.length === 0 ? (
                                 <div className="bg-white rounded-xl p-8 text-center text-gray-500">
                                     No resources have been assigned to your team.
@@ -881,10 +875,7 @@ export default function RescuerDashboard() {
                             ) : (
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                     {resources.map((resource) => (
-                                        <div
-                                            key={resource.name}
-                                            className="bg-white rounded-xl shadow p-5 space-y-4"
-                                        >
+                                        <div key={resource.name} className="bg-white rounded-xl shadow p-5 space-y-4">
                                             <div className="flex justify-between items-center gap-3">
                                                 <h3 className="font-bold text-gray-800">
                                                     {formatResourceName(resource.name)}
@@ -893,7 +884,6 @@ export default function RescuerDashboard() {
                                                     {resource.quantity} {resource.unit}
                                                 </span>
                                             </div>
-
                                             <input
                                                 type="number"
                                                 min="1"
@@ -941,5 +931,14 @@ export default function RescuerDashboard() {
                 </main>
             </div>
         </div>
+    );
+}
+
+
+export default function RescuerPage() {
+    return (
+        <Suspense fallback={<div className="p-6">Loading dashboard...</div>}>
+            <RescuerDashboard />
+        </Suspense>
     );
 }

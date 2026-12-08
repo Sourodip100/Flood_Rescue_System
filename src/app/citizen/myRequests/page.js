@@ -310,6 +310,7 @@ export default function MyRequests() {
         { url: "/citizen", text: "Dashboard" },
         { url: "/citizen/request", text: "Create Request" },
         { url: "/citizen/myRequests", text: "My Requests" },
+        { url: "/citizen/profile", text: "Profile" },
     ];
 
     const fetchRequests = useCallback(async (showLoader = false) => {

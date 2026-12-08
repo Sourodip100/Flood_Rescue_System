@@ -5,17 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
-import Head from "next/head";
+import Head from "next/head";   
+import { UserCircle } from "lucide-react";
 
 const StatCard = ({ title, value, subtitle, icon, color }) => (
-  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+  <div className="bg-white dark:bg-gray-700 dark:text-white rounded-xl border border-gray-200 p-5 shadow-sm">
     <div className="flex justify-between items-start">
       <div>
-        <p className="text-sm text-gray-500 font-medium">{title}</p>
-        <h2 className="text-3xl font-bold text-gray-800 mt-2">
+        <p className="text-sm text-gray-500 dark:text-gray-200 font-medium">{title}</p>
+        <h2 className="text-3xl font-bold text-gray-800 mt-2 dark:text-white">
           {value ?? 0}
         </h2>
-        <p className="text-xs text-gray-500 mt-2">{subtitle}</p>
+        <p className="text-xs text-gray-500 mt-2 dark:text-gray-300">{subtitle}</p>
       </div>
       <div className={`w-11 h-11 rounded-lg flex items-center justify-center text-xl ${color}`}>
         {icon}
@@ -116,10 +117,9 @@ export default function OperatorDashboard() {
   const overview = data.overview;
   return (
     <>
-    <Header showMenu={true} onMenuClick={() =>
-                    setSidebarOpen((previous) => !previous)
-                }>
-        <button className='bg-blue-500 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded' onClick={() => router.push("auth/login")}>Log Out</button>
+    <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
+        <button onClick={() => router.push("/operator/profile")} className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition" aria-label="Toggle theme"><UserCircle size={22} /></button>
+        <button className='bg-red-500 hover:bg-red-700 text-white font-bold px-4 py-2 rounded' onClick={() => router.push("auth/login")}>Log Out</button>
     </Header>
     <div className="flex flex-row">
         <Slidebar array={[
@@ -130,6 +130,7 @@ export default function OperatorDashboard() {
             { url: "/operator/users/operators", text: "Manage Operators", state: {} },
             { url: "/operator/users/rescuers", text: "Manage Rescue Teams", state: {} },
             { url: "/operator/users/citizens", text: "Manage Citizens", state: {} },
+            { url: "/operator/profile", text: "Profile", state: {} },
         ]} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
         <main className="min-h-screen w-full bg-gray-50 p-4 md:p-8">
 

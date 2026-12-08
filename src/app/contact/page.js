@@ -107,50 +107,50 @@ export default function Contact() {
 
                     <form onSubmit={handleSubmit} className="space-y-5 mt-7">
                         <div>
-                            <label className="block text-sm font-semibold mb-2">
+                            <label className="block text-sm font-semibold mb-2 text-gray-900">
                                 Your Name
                             </label>
                             <input
                                 type="text"
                                 required
                                 placeholder="Enter your name"
-                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500"
+                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500 text-gray-700"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold mb-2">
+                            <label className="block text-sm font-semibold mb-2 text-gray-900">
                                 Email Address
                             </label>
                             <input
                                 type="email"
                                 required
                                 placeholder="Enter your email"
-                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500"
+                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500 text-gray-700"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold mb-2">
+                            <label className="block text-sm font-semibold mb-2 text-gray-900">
                                 Subject
                             </label>
                             <input
                                 type="text"
                                 required
                                 placeholder="Enter subject"
-                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500"
+                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500 text-gray-700"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold mb-2">
+                            <label className="block text-sm font-semibold mb-2 text-gray-900">
                                 Message
                             </label>
                             <textarea
                                 required
                                 rows="5"
                                 placeholder="Write your message..."
-                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500 resize-none"
+                                className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-cyan-500 resize-none text-gray-700"
                             ></textarea>
                         </div>
 

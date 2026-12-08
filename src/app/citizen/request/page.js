@@ -76,6 +76,7 @@ export default function Request() {
         { url: "/citizen", text: "Dashboard" },
         { url: "/citizen/request", text: "Create Request" },
         { url: "/citizen/myRequests", text: "My Requests" },
+        { url: "/citizen/profile", text: "Profile" },
     ];
 
 
@@ -86,13 +87,13 @@ export default function Request() {
         <button className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg shadow-md transition" onClick={() => handleLogout()}> Log Out </button>
     </Header>
 
-    <main className="min-h-screen bg-slate-100 p-4 sm:p-6 flex flex-row gap-4">
+    <main className="min-h-screen bg-slate-100 flex flex-row gap-4">
         <SlideBar
             array={sidebarItems}
             isOpen={sidebarOpen}
             onNavigate={() => setSidebarOpen(false)}
         />
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 p-4">
             <div className="mb-6">
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
                     Request for Help

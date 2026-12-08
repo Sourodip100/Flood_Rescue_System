@@ -156,18 +156,13 @@ import Link from "next/link";
 import Navbar from "./Navbar";
 import ThemeToggle from "./ThemeToggle";
 
-export default function Header({
-    children,
-    onMenuClick,
-    showMenu = false
-}) {
+export default function Header({ children, onMenuClick, showMenu = false}) {
     const [menuOpen, setMenuOpen] = useState(false);
-
     function handleMenuClick() {
         setMenuOpen((previous) => !previous);
         onMenuClick?.();
     }
-
+    
     return (
         <>
         <header className="fixed top-0 left-0 w-full flex flex-col md:h-18 md:flex-row md:items-center justify-between gap-2 md:gap-4 bg-slate-100 dark:bg-gray-950 text-black dark:text-gray-100 p-3 md:p-5 shadow-lg z-50">
@@ -182,7 +177,7 @@ export default function Header({
                             aria-expanded={menuOpen}
                             className="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-gray-800"
                         >
-                            <i className="fa-solid fa-bars text-2xl"></i>
+                            {menuOpen ? <i className="fa-solid fa-xmark text-2xl"></i> : <i className="fa-solid fa-bars text-2xl"></i>}
                         </button>
                     )}
 
