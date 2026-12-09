@@ -10,11 +10,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { UserCircle } from "lucide-react";
 
 const sidebarItems = [
-    { text: "Dashboard", url: "/rescuer?tab=overview" },
-    { text: "Assigned Requests", url: "/rescuer?tab=assigned" },
-    { text: "Ongoing Requests", url: "/rescuer?tab=ongoing" },
-    { text: "Resource Inventory", url: "/rescuer?tab=inventory" },
-    { text: "Rescue History", url: "/rescuer?tab=history" },
+    { text: "Dashboard", icon: "fas fa-tachometer-alt", url: "/rescuer?tab=overview" },
+    { text: "Assigned Requests", icon: "fas fa-tasks", url: "/rescuer?tab=assigned" },
+    { text: "Ongoing Requests", icon: "fas fa-sync-alt", url: "/rescuer?tab=ongoing" },
+    { text: "Resource Inventory", icon: "fas fa-boxes", url: "/rescuer?tab=inventory" },
+    { text: "Rescue History", icon: "fas fa-history", url: "/rescuer?tab=history" },
     { text: "Profile", url: "/rescuer/profile" },
 ];
 
@@ -165,7 +165,20 @@ function TaskCard({ task, onUpdate, onComplete, updating, resources = [], rescue
                     <h3 className="text-lg font-bold text-gray-800">{task.name || `Rescue Request #${task.id}`}</h3>
                     <p className="text-sm text-gray-500">Request ID: #{task.id}</p>
                 </div>
-                <StatusBadge status={task.status} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-3 py-1 h-6 text-xs font-bold ${
+                        task.urgency === "CRITICAL"
+                            ? "bg-red-100 text-red-700"
+                            : task.urgency === "HIGH"
+                            ? "bg-orange-100 text-orange-700"
+                            : task.urgency === "MEDIUM"
+                            ? "bg-yellow-100 text-yellow-700"
+                            : "bg-green-100 text-green-700"
+                        }`}>
+                        {task.urgency || "MEDIUM"} PRIORITY
+                    </span>
+                    <StatusBadge status={task.status} />
+                </div>
             </div>
             {/* <div className="flex">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600 w-1/2">
@@ -839,18 +852,22 @@ function RescuerDashboard() {
                                         <article key={deployment.id} className="bg-white rounded-xl shadow p-5 space-y-3">
                                             <div className="flex flex-wrap justify-between gap-2">
                                                 <div><h3 className="font-bold text-gray-800">{deployment.request?.name || `Rescue Request #${deployment.requestId}`}</h3><p className="text-xs text-gray-500">Request #{deployment.requestId}</p></div>
-                                                <StatusBadge status="RESCUED" />
-                                                {/* <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                                                item.urgency === "CRITICAL"
-                                                    ? "bg-red-100 text-red-700"
-                                                    : item.urgency === "HIGH"
-                                                    ? "bg-orange-100 text-orange-700"
-                                                    : item.urgency === "MEDIUM"
-                                                    ? "bg-yellow-100 text-yellow-700"
-                                                    : "bg-green-100 text-green-700"
-                                            }`}>
-                                                {item.urgency} PRIORITY
-                                            </span> */}
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    {deployment.request?.urgency && (
+                                                        <span className={`rounded-full px-3 py-1 h-6 text-xs font-bold ${
+                                                            deployment.request.urgency === "CRITICAL"
+                                                                ? "bg-red-100 text-red-700"
+                                                                : deployment.request.urgency === "HIGH"
+                                                                ? "bg-orange-100 text-orange-700"
+                                                                : deployment.request.urgency === "MEDIUM"
+                                                                ? "bg-yellow-100 text-yellow-700"
+                                                                : "bg-green-100 text-green-700"
+                                                        }`}>
+                                                            {deployment.request.urgency || "MEDIUM"} PRIORITY
+                                                        </span>
+                                                    )}
+                                                    <StatusBadge status="RESCUED" />
+                                                </div>
                                             </div>
                                             <p className="text-sm text-gray-600">{deployment.request?.pin || "Location not available"}</p>
                                             <p className="text-xs text-gray-500">Completed: {deployment.completedAt ? new Date(deployment.completedAt).toLocaleString() : "Date unavailable"}</p>

@@ -107,6 +107,10 @@ model RescueRequest {
   citizen User     @relation(fields: [citizenId], references: [id])
   rescuer Rescuer? @relation("AssignedRescuer", fields: [rescuerId], references: [id])
 
+  dispatchFailureReason  String?
+  dispatchFailureDetails Json?
+  dispatchFailedAt       DateTime?
+
   deployments Deployment[]
   notifications Notification[]
   createdAt DateTime @default(now())

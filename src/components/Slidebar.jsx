@@ -57,7 +57,8 @@ export default function SlideBar({ array = [], isOpen = false }) {
                                     : "hover:bg-gray-700 hover:text-blue-400"
                             }`}
                         >
-                            {item.text}
+                            <span>{item.icon}</span>
+                            <span className="ml-3">{item.text}</span>
                         </Link>
                     );
                 })}

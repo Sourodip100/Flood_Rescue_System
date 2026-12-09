@@ -7,10 +7,15 @@ import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
 
 const sidebarItems = [
-    { url: "/operator", text: "Dashboard", state: {} },
-    { url: "/operator/addOperators", text: "Add Operator", state: {} },
-    { url: "/operator/register-rescuer", text: "Register Rescuer", state: {} },
-    { url: "/operator/register-citizen", text: "Register Citizen", state: {} },
+            { url: "/operator", icon: <i className="fa-solid fa-house"/>, text: "Dashboard", state: {} },
+            { url: "/operator/addOperators", icon: <i className="fas fa-user-plus" />, text: "Add Operator", state: {} },
+            { url: "/operator/addRescuer", icon: <i className="fas fa-user-md" />, text: "Register New Rescuer", state: {} },
+            { url: "/operator/addCitizen", icon: <i className="fas fa-user-friends" />, text: "Register New Citizen", state: {} },
+            { url: "/operator/users/operators", icon: <i className="fas fa-users" />, text: "Manage Operators", state: {} },
+            { url: "/operator/users/rescuers", icon: <i className="fas fa-user-md" />, text: "Manage Rescue Teams", state: {} },
+            { url: "/operator/users/citizens", icon: <i className="fas fa-user-friends" />, text: "Manage Citizens", state: {} },
+            { url: "/operator/clusters", icon: <i className="fa-solid fa-people-carry-box"/>, text: "Rescue Clusters", state: {} },
+            { url: "/operator/profile", icon: <i className="fas fa-user-circle" />, text: "Profile", state: {} },
 ];
 
 export default function RegisterOperator() {
@@ -25,6 +30,7 @@ export default function RegisterOperator() {
 
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const handleChange = (e) => {
         setForm({
@@ -71,7 +77,7 @@ export default function RegisterOperator() {
 
     return (
         <>
-            <Header>
+            <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
                 <button
                     className="bg-blue-500 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded"
                     onClick={() => router.push("/auth/login")}
@@ -81,7 +87,7 @@ export default function RegisterOperator() {
             </Header>
 
             <div className="p-2 flex flex-row">
-                <Slidebar array={sidebarItems} />
+                <Slidebar array={sidebarItems} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
 
                 <main className="min-h-screen flex-1 min-w-0 bg-gray-50 p-4 md:p-8">
 

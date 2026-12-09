@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
 import { UserCircle } from "lucide-react";
 
 export default function OperationsMonitoringPage() {
+    const router = useRouter();
     const [data, setData] = useState({
         autoAssignEnabled: true,
         requests: [],
@@ -219,15 +221,15 @@ export default function OperationsMonitoringPage() {
         </Header>
         <div className="flex flex-row">
             <Slidebar array={[
-                { url: "/operator", text: "Dashboard", state: {} },
-                { url: "/operator/addOperators", text: "Add Operator", state: {} },
-                { url: "/operator/addRescuer", text: "Register New Rescuer", state: {} },
-                { url: "/operator/addCitizen", text: "Register New Citizen", state: {} },
-                { url: "/operator/users/operators", text: "Manage Operators", state: {} },
-                { url: "/operator/users/rescuers", text: "Manage Rescue Teams", state: {} },
-                { url: "/operator/users/citizens", text: "Manage Citizens", state: {} },
-                { url: "/operator/clusters", text: "Rescue Clusters", state: {} },
-                { url: "/operator/profile", text: "Profile", state: {} },
+                { url: "/operator", icon: <i className="fa-solid fa-house"/>, text: "Dashboard", state: {} },
+                { url: "/operator/addOperators", icon: <i className="fas fa-user-plus" />, text: "Add Operator", state: {} },
+                { url: "/operator/addRescuer", icon: <i className="fas fa-user-md" />, text: "Register New Rescuer", state: {} },
+                { url: "/operator/addCitizen", icon: <i className="fas fa-user-friends" />, text: "Register New Citizen", state: {} },
+                { url: "/operator/users/operators", icon: <i className="fas fa-users" />, text: "Manage Operators", state: {} },
+                { url: "/operator/users/rescuers", icon: <i className="fas fa-user-md" />, text: "Manage Rescue Teams", state: {} },
+                { url: "/operator/users/citizens", icon: <i className="fas fa-user-friends" />, text: "Manage Citizens", state: {} },
+                { url: "/operator/clusters", icon: <i className="fas fa-map-marker-alt" />, text: "Rescue Clusters", state: {} },
+                { url: "/operator/profile", icon: <i className="fas fa-user-circle" />, text: "Profile", state: {} },
             ]} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
             <div className="min-h-screen w-full bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 p-4 sm:p-6 lg:p-8">
 
@@ -481,6 +483,70 @@ export default function OperationsMonitoringPage() {
 
                                             </div>
 
+
+                                            {/* AWS DISPATCH FAILURE WARNING */}
+                                            {request.dispatchFailureReason && (
+                                                <div className="mt-4 p-4 rounded-lg border border-orange-300 bg-orange-50 dark:bg-orange-950/30 dark:border-orange-800">
+
+                                                    <div className="flex items-center gap-2 mb-2">
+                                                        <i className="fa-solid fa-triangle-exclamation text-orange-600 dark:text-orange-400"></i>
+
+                                                        <h4 className="font-bold text-orange-800 dark:text-orange-300">
+                                                            Attention Required
+                                                        </h4>
+                                                    </div>
+
+                                                    <p className="text-sm font-medium text-orange-800 dark:text-orange-300">
+                                                        Automatic dispatch could not assign a rescue team.
+                                                    </p>
+
+                                                    <p className="text-sm text-orange-700 dark:text-orange-400 mt-2">
+                                                        Reason: {request.dispatchFailureReason}
+                                                    </p>
+
+                                                    {request.dispatchFailureDetails && (
+                                                        <div className="mt-3 text-sm text-orange-800 dark:text-orange-300">
+
+                                                            {request.dispatchFailureDetails.unmappedTypes?.length > 0 && (
+                                                                <p>
+                                                                    <strong>Unmapped emergency types:</strong>{" "}
+                                                                    {request.dispatchFailureDetails.unmappedTypes.join(", ")}
+                                                                </p>
+                                                            )}
+
+                                                            {request.dispatchFailureDetails.requiredBoatCapacity != null && (
+                                                                <p>
+                                                                    <strong>Required boat capacity:</strong>{" "}
+                                                                    {request.dispatchFailureDetails.requiredBoatCapacity}
+                                                                </p>
+                                                            )}
+
+                                                            {request.dispatchFailureDetails.requiredResources && (
+                                                                <div className="mt-2">
+                                                                    <strong>Required resources:</strong>
+
+                                                                    <ul className="list-disc ml-5 mt-1">
+                                                                        {Object.entries(
+                                                                            request.dispatchFailureDetails.requiredResources
+                                                                        ).map(([resource, quantity]) => (
+                                                                            <li key={resource}>
+                                                                                {resource}: {quantity}
+                                                                            </li>
+                                                                        ))}
+                                                                    </ul>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+
+                                                    <p className="text-xs text-orange-600 dark:text-orange-400 mt-3">
+                                                        Failed at: {formatDate(request.dispatchFailedAt)}
+                                                    </p>
+
+                                                </div>
+                                            )}
+
+
                                             {request.description && (
                                                 <div className="mt-3">
                                                     <p className="text-gray-500 dark:text-gray-400 text-sm">
@@ -546,7 +612,7 @@ export default function OperationsMonitoringPage() {
                                                 disabled={
                                                     !selectedTeams[request.id] ||
                                                     assigningRequest === request.id ||
-                                                    data.autoAssignEnabled
+                                                    (data.autoAssignEnabled && !request.dispatchFailureReason)
                                                 }
                                                 className="w-full px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
                                             >
@@ -555,12 +621,23 @@ export default function OperationsMonitoringPage() {
                                                     : "Assign Team"}
                                             </button>
 
-                                            {data.autoAssignEnabled && (
+                                            {data.autoAssignEnabled && !request.dispatchFailureReason && (
                                                 <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
-                                                    Switch to Manual Dispatch to assign teams manually.
+                                                    Automatic dispatch is enabled. Manual assignment is unavailable for this request.
                                                 </p>
                                             )}
 
+                                            {data.autoAssignEnabled && request.dispatchFailureReason && (
+                                                <p className="text-xs text-green-600 dark:text-green-400 mt-2">
+                                                    Manual assignment is allowed because automatic dispatch failed for this request.
+                                                </p>
+                                            )}
+
+                                            {!data.autoAssignEnabled && (
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                                    Manual dispatch mode is enabled.
+                                                </p>
+                                            )}
                                         </div>
 
                                     </div>

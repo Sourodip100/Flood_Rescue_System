@@ -922,90 +922,82 @@ export async function POST(request) {
             // STEP 4: Process each cluster
 
             for (const cluster of clusters) {
-
                 // Calculate combined requirements
-
                 const requirements = calculateRequirements(
                     cluster.requests
                 );
-
                 // Find nearest team satisfying all requirements
-
-                const selected = selectRescuer(
-                    availableRescuers,
-                    cluster,
-                    requirements,
-                    usedRescuerIds
-                );
-
+                const selected = selectRescuer( availableRescuers, cluster, requirements, usedRescuerIds);
                 // No suitable team available
-
                 if (!selected) {
-
                     await tx.rescueRequest.updateMany({
                         where: {
                             id: { in: cluster.requestIds },
                             status: "PROCESSING"
                         },
-
                         data: {
-                            status: "PENDING"
+                            status: "PENDING",
+
+                            dispatchFailureReason:
+                                requirements.unmappedTypes.length > 0
+                                    ? "Some emergency types have no resource mapping."
+                                    : "No available rescuer has sufficient capacity and resources.",
+
+                            dispatchFailureDetails: {
+                                unmappedTypes: requirements.unmappedTypes,
+                                requiredBoatCapacity: requirements.boatCapacity,
+                                requiredResources: requirements.resources
+                            },
+
+                            dispatchFailedAt: new Date()
                         }
                     });
-
                     unassignedClusters.push({
                         clusterId: cluster.clusterId,
                         requestIds: cluster.requestIds,
-
                         reason: requirements.unmappedTypes.length > 0
                             ? "Some emergency types have no resource mapping."
                             : "No available rescuer has sufficient capacity and resources.",
-
                         unmappedTypes: requirements.unmappedTypes,
-
                         requiredBoatCapacity: requirements.boatCapacity,
-
                         requiredResources: requirements.resources
                     });
-
                     continue;
                 }
-
                 const rescuer = selected.rescuer;
 
                 // STEP 5: Atomically reserve the rescuer
-
                 const claimedTeam = await tx.rescuer.updateMany({
                     where: {
                         id: rescuer.id,
                         status: "AVAILABLE"
                     },
-
                     data: {
                         status: "DEPLOYED"
                     }
                 });
-
                 // Another concurrent dispatch may have claimed this team
-
                 if (claimedTeam.count !== 1) {
                     unassignedClusters.push({
                         clusterId: cluster.clusterId,
                         requestIds: cluster.requestIds,
                         reason: "Selected rescuer is no longer available."
                     });
-
                     await tx.rescueRequest.updateMany({
                         where: {
                             id: { in: cluster.requestIds },
                             status: "PROCESSING"
                         },
-
                         data: {
-                            status: "PENDING"
+                            status: "PENDING",
+                            dispatchFailureReason:
+                                "Selected rescuer is no longer available.",
+                            dispatchFailureDetails: {
+                                reason: "The selected team was claimed by another dispatch."
+                            },
+                            dispatchFailedAt: new Date()
                         }
                     });
-
                     continue;
                 }
 
@@ -1049,7 +1041,11 @@ export async function POST(request) {
 
                     data: {
                         status: "ASSIGNED",
-                        rescuerId: rescuer.id
+                        rescuerId: rescuer.id,
+
+                        dispatchFailureReason: null,
+                        dispatchFailureDetails: null,
+                        dispatchFailedAt: null
                     },
 
                     select: {

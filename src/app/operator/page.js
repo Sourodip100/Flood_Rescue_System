@@ -123,15 +123,15 @@ export default function OperatorDashboard() {
     </Header>
     <div className="flex flex-row">
         <Slidebar array={[
-            { url: "/operator", text: "Dashboard", state: {} },
-            { url: "/operator/addOperators", text: "Add Operator", state: {} },
-            { url: "/operator/addRescuer", text: "Register New Rescuer", state: {} },
-            { url: "/operator/addCitizen", text: "Register New Citizen", state: {} },
-            { url: "/operator/users/operators", text: "Manage Operators", state: {} },
-            { url: "/operator/users/rescuers", text: "Manage Rescue Teams", state: {} },
-            { url: "/operator/users/citizens", text: "Manage Citizens", state: {} },
-            { url: "/operator/clusters", text: "Rescue Clusters", state: {} },
-            { url: "/operator/profile", text: "Profile", state: {} },
+            { url: "/operator", icon: <i className="fa-solid fa-house"/>, text: "Dashboard", state: {} },
+            { url: "/operator/addOperators", icon: <i className="fas fa-user-plus" />, text: "Add Operator", state: {} },
+            { url: "/operator/addRescuer", icon: <i className="fas fa-user-md" />, text: "Register New Rescuer", state: {} },
+            { url: "/operator/addCitizen", icon: <i className="fas fa-user-friends" />, text: "Register New Citizen", state: {} },
+            { url: "/operator/users/operators", icon: <i className="fas fa-users" />, text: "Manage Operators", state: {} },
+            { url: "/operator/users/rescuers", icon: <i className="fas fa-user-md" />, text: "Manage Rescue Teams", state: {} },
+            { url: "/operator/users/citizens", icon: <i className="fas fa-user-friends" />, text: "Manage Citizens", state: {} },
+            { url: "/operator/clusters", icon: <i className="fa-solid fa-people-carry-box"/>, text: "Rescue Clusters", state: {} },
+            { url: "/operator/profile", icon: <i className="fas fa-user-circle" />, text: "Profile", state: {} },
         ]} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
         <main className="min-h-screen w-full bg-gray-50 p-4 md:p-8">
 

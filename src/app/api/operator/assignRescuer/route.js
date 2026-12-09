@@ -46,10 +46,6 @@ export async function PATCH(request) {
                 where: { id: 1 }
             });
 
-            if (!setting || setting.autoAssignEnabled) {
-                throw new Error("AUTOMATIC_MODE_ENABLED");
-            }
-
             // Find rescue request
             const rescueRequest = await tx.rescueRequest.findUnique({
                 where: { id: requestId }
@@ -57,6 +53,17 @@ export async function PATCH(request) {
 
             if (!rescueRequest) {
                 throw new Error("REQUEST_NOT_FOUND");
+            }
+
+            // Allow assignment in manual mode OR for an AWS-failed request
+            const isManualMode = setting && !setting.autoAssignEnabled;
+
+            const isAwsFailedRequest =
+                setting?.autoAssignEnabled &&
+                Boolean(rescueRequest.dispatchFailureReason);
+
+            if (!isManualMode && !isAwsFailedRequest) {
+                throw new Error("AUTOMATIC_MODE_ENABLED");
             }
 
             if (
@@ -113,7 +120,11 @@ export async function PATCH(request) {
                 },
                 data: {
                     status: "ASSIGNED",
-                    rescuerId: rescuerId
+                    rescuerId: rescuerId,
+
+                    dispatchFailureReason: null,
+                    dispatchFailureDetails: null,
+                    dispatchFailedAt: null
                 }
             });
 
@@ -162,7 +173,7 @@ export async function PATCH(request) {
 
         const errors = {
             AUTOMATIC_MODE_ENABLED: {
-                message: "Manual assignment is available only when automatic dispatch is OFF.",
+                message: "Manual assignment is not allowed for this request while automatic dispatch is ON.",
                 status: 409
             },
             REQUEST_NOT_FOUND: {

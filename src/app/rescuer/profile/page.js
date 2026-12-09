@@ -7,11 +7,11 @@ import { useState } from "react";
 export default function ProfilePage() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const sidebarItems = [
-        { text: "Dashboard", url: "/rescuer" },
-        { text: "Assigned Requests", url: "/rescuer#assigned" },
-        { text: "Ongoing Requests", url: "/rescuer#ongoing" },
-        { text: "Resource Inventory", url: "/rescuer#inventory" },
-        { text: "Rescue History", url: "/rescuer#history" },
+        { text: "Dashboard", icon: "fas fa-tachometer-alt", url: "/rescuer" },
+        { text: "Assigned Requests", icon: "fas fa-tasks", url: "/rescuer#assigned" },
+        { text: "Ongoing Requests", icon: "fas fa-sync-alt", url: "/rescuer#ongoing" },
+        { text: "Resource Inventory", icon: "fas fa-boxes", url: "/rescuer#inventory" },
+        { text: "Rescue History", icon: "fas fa-history", url: "/rescuer#history" },
         { text: "Profile", url: "/rescuer/profile" },
     ];
     return (

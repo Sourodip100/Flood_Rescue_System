@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -307,10 +306,10 @@ export default function MyRequests() {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const sidebarItems = [
-        { url: "/citizen", text: "Dashboard" },
-        { url: "/citizen/request", text: "Create Request" },
-        { url: "/citizen/myRequests", text: "My Requests" },
-        { url: "/citizen/profile", text: "Profile" },
+        { url: "/citizen", icon: <i className="fa-solid fa-house"></i>, text: "Dashboard" },
+        { url: "/citizen/request", icon: <i className="fa-solid fa-plus"></i>, text: "Create Request" },
+        { url: "/citizen/myRequests", icon: <i className="fa-solid fa-list"></i>, text: "My Requests" },
+        { url: "/citizen/profile", icon: <i className="fa-solid fa-user"></i>, text: "Profile" },
     ];
 
     const fetchRequests = useCallback(async (showLoader = false) => {
