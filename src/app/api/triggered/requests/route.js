@@ -542,85 +542,6 @@ function normalizeResourceName(name) {
     return aliases[normalized] || normalized;
 }
 
-
-// --------------------------------------------------
-// 5. CALCULATE REQUIREMENTS FOR A CLUSTER
-// --------------------------------------------------
-
-// function calculateRequirements(requests) {
-//     const requirements = {
-//         boatCapacity: 0,
-//         resources: {}
-//     };
-
-//     function addResource(name, quantity) {
-//         requirements.resources[name] =
-//             (requirements.resources[name] || 0) + quantity;
-//     }
-
-//     for (const request of requests) {
-//         const types = request.emergencyType.map(type =>
-//             String(type).trim().toUpperCase().replace(/[\s-]+/g, "_")
-//         );
-
-//         const people = Math.max(0, request.peopleAffected);
-
-//         // Evacuation / water rescue
-//         if (types.includes("EVACUATION") || types.includes("RESCUE")) {
-//             requirements.boatCapacity += people;
-//             addResource("LIFE_JACKET", people);
-//         }
-
-//         // Food
-//         if (types.includes("FOOD")) {
-//             addResource("FOOD_SUPPLY", people);
-//         }
-
-//         // Drinking water
-//         if (
-//             types.includes("DRINKING_WATER") ||
-//             types.includes("WATER")
-//         ) {
-//             addResource("WATER_SUPPLY", people);
-//         }
-
-//         // Medical assistance
-//         if (
-//             types.includes("MEDICAL_ASSISTANCE") ||
-//             types.includes("MEDICAL")
-//         ) {
-//             addResource("MEDICAL_KIT", 1);
-//         }
-
-//         // First aid
-//         if (types.includes("FIRST_AID")) {
-//             addResource("RESCUE_KIT", 1);
-//         }
-
-//         // Shelter
-//         if (types.includes("SHELTER")) {
-//             addResource("BLANKET", people);
-//         }
-
-//         // Clothing
-//         if (types.includes("CLOTHING")) {
-//             addResource("CLOTHING", people);
-//         }
-
-//         // Baby supplies
-//         if (types.includes("BABY_SUPPLIES")) {
-//             addResource("BABY_SUPPLIES", 1);
-//         }
-
-//         // Hygiene
-//         if (types.includes("HYGIENE")) {
-//             addResource("SANITARY_KIT", people);
-//         }
-//     }
-
-//     return requirements;
-// }
-
 // --------------------------------------------------
 // 5. EMERGENCY TYPE NORMALIZATION
 // --------------------------------------------------
@@ -1167,8 +1088,6 @@ export async function POST(request) {
                         notes: `Automatically assigned to cluster ${cluster.clusterId}.`
                     }))
                 });
-
-
 
 
 

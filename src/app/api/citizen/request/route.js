@@ -189,6 +189,22 @@ export async function POST(request) {
             }
         });
 
+        // 2. Check dispatch mode
+        const dispatchSetting = await prisma.dispatchSetting.findUnique({
+            where: { id: 1 }
+        });
+
+        // If automatic dispatch is OFF, don't start AWS
+        if (dispatchSetting && !dispatchSetting.autoAssignEnabled) {
+            return NextResponse.json({
+                success: true,
+                message: "Rescue request submitted successfully. Waiting for operator assignment.",
+                requestId: newRequest.id,
+                dispatchScheduled: false,
+                assignmentMode: "MANUAL"
+            });
+        }
+
         // 2. Calculate waiting time
         const waitSeconds = getWaitSeconds(newRequest.urgency);
 

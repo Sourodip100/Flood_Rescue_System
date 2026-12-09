@@ -130,6 +130,7 @@ export default function OperatorDashboard() {
             { url: "/operator/users/operators", text: "Manage Operators", state: {} },
             { url: "/operator/users/rescuers", text: "Manage Rescue Teams", state: {} },
             { url: "/operator/users/citizens", text: "Manage Citizens", state: {} },
+            { url: "/operator/clusters", text: "Rescue Clusters", state: {} },
             { url: "/operator/profile", text: "Profile", state: {} },
         ]} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
         <main className="min-h-screen w-full bg-gray-50 p-4 md:p-8">

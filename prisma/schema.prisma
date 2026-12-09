@@ -183,3 +183,8 @@ model Notification {
   @@index([rescuerId, isRead])
   @@index([createdAt])
 }
+model DispatchSetting {
+  id                Int      @id @default(1)
+  autoAssignEnabled Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+}
