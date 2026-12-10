@@ -78,6 +78,7 @@ model Operator {
 
   // Relationships
   deployments Deployment[] @relation("AssignedBy")
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -169,6 +170,7 @@ model Deployment {
   deployedAt  DateTime  @default(now())
   completedAt DateTime?
 }
+
 model Notification {
   id        Int      @id @default(autoincrement())
   title     String
@@ -176,8 +178,11 @@ model Notification {
   type      String   @default("RESCUE_ASSIGNED")
   isRead    Boolean  @default(false)
 
-  rescuerId Int
-  rescuer   Rescuer  @relation(fields: [rescuerId], references: [id], onDelete: Cascade)
+  rescuerId Int?
+  rescuer   Rescuer? @relation(fields: [rescuerId], references: [id], onDelete: Cascade)
+
+  operatorId Int?
+  operator   Operator? @relation(fields: [operatorId], references: [id], onDelete: Cascade)
 
   requestId Int?
   request   RescueRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
@@ -185,8 +190,10 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([rescuerId, isRead])
+  @@index([operatorId, isRead])
   @@index([createdAt])
 }
+
 model DispatchSetting {
   id                Int      @id @default(1)
   autoAssignEnabled Boolean  @default(true)

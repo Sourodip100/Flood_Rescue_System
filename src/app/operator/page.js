@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Slidebar from "@/components/Slidebar";
 import Head from "next/head";   
 import { UserCircle } from "lucide-react";
+import OperatorNotificationBell from "@/components/OperatorNotificationBell";
 
 const StatCard = ({ title, value, subtitle, icon, color }) => (
   <div className="bg-white dark:bg-gray-700 dark:text-white rounded-xl border border-gray-200 p-5 shadow-sm">
@@ -119,6 +120,9 @@ export default function OperatorDashboard() {
     <>
     <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
         <button onClick={() => router.push("/operator/profile")} className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition" aria-label="Toggle theme"><UserCircle size={22} /></button>
+        <div className="flex items-center gap-3">
+            <OperatorNotificationBell />
+        </div>
         <button className='bg-red-500 hover:bg-red-700 text-white font-bold px-4 py-2 rounded' onClick={() => router.push("auth/login")}>Log Out</button>
     </Header>
     <div className="flex flex-row">

@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import SlideBar from "@/components/Slidebar";
 import { UserCircle } from "lucide-react";
+import WeatherWidget from "@/components/WeatherWidget";
 
 export default function Page() {
     const router = useRouter();
@@ -59,25 +60,50 @@ export default function Page() {
             <div className="flex min-h-[calc(100vh-80px)]">
                 <SlideBar array={sidebarItems} isOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)}/>
                 <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-                    <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-cyan-700 p-6 text-white shadow-lg sm:p-10">
-                        <div className="relative z-10 max-w-2xl">
-                            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-cyan-200">Citizen Dashboard</p>
-                            <h1 className="mb-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"> Don't Fear the Flood. <br /> We Are Here to Help!</h1>
-                            <p className="mb-6 text-base leading-relaxed text-blue-100 sm:text-lg">
-                                Your safety matters to us. If you or someone
-                                around you is in danger due to flooding,
-                                request emergency assistance. Our rescue
-                                coordination system is here to connect you
-                                with help.
-                            </p>
-                            <Link href="/citizen/request" className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-6 py-3 font-bold text-white shadow-md transition hover:scale-105 hover:bg-red-600">
-                                <span>Emergency Help</span>
-                                <span>→</span>
-                            </Link>
+                    <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-950 via-blue-800 to-cyan-700 p-6 text-white shadow-lg sm:p-5 sm:px-10">
+
+                        <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-5">
+
+                            {/* Left: Existing Dashboard Content */}
+                            <div className="lg:col-span-3 max-w-2xl">
+
+                                <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-cyan-200">
+                                    Citizen Dashboard
+                                </p>
+
+                                <h1 className="mb-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+                                    Don't Fear the Flood.
+                                    <br />
+                                    We Are Here to Help!
+                                </h1>
+
+                                <p className="mb-6 text-base leading-relaxed text-blue-100 sm:text-lg">
+                                    Your safety matters to us. If you or someone around you is
+                                    in danger due to flooding, request emergency assistance.
+                                    Our rescue coordination system is here to connect you with help.
+                                </p>
+
+                                <Link href="/citizen/request" className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-6 py-3 font-bold text-white shadow-md transition hover:scale-105 hover:bg-red-600">
+                                    <span>Emergency Help</span>
+                                    <span>→</span>
+                                </Link>
+
+                            </div>
+
+                            {/* Right: Weather Widget */}
+                            <div className="lg:col-span-2 w-full max-w-md mx-auto lg:ml-auto">
+                                <WeatherWidget />
+                            </div>
+
                         </div>
+
+                        {/* Background Decoration */}
                         <div className="pointer-events-none absolute -right-12 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+
                         <div className="pointer-events-none absolute -bottom-24 right-20 h-64 w-64 rounded-full bg-cyan-300/10 blur-xl" />
+
                     </section>
+
 
                     <section className="mb-8">
                         <div className="mb-5">
@@ -86,7 +112,7 @@ export default function Page() {
                                 Choose an action to continue.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 mb-6">
                             {/* Create Request */}
                             <div className="group rounded-2xl border border-red-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                                 <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-red-100 text-3xl">
@@ -125,6 +151,52 @@ export default function Page() {
                                 </Link>
                             </div>
                         </div>
+                            {/* Emergency Contacts */}
+                            <div className="group rounded-2xl border border-green-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-green-100 text-3xl">
+                                    📞
+                                </div>
+
+                                <h3 className="mb-2 text-xl font-bold text-slate-800">Emergency Contact Numbers</h3>
+                                <p className="mb-5 leading-relaxed text-slate-500">
+                                    Need immediate assistance? Contact emergency services
+                                    directly using the following helpline numbers.
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                                    <div className="flex items-center justify-between rounded-lg bg-green-100 p-3">
+                                        <div>
+                                            <p className="font-semibold text-slate-800">
+                                                National Emergency
+                                            </p>
+                                            <p className="text-xs text-slate-500">All emergency services</p>
+                                        </div>
+                                        <a href="tel:112" className="font-bold text-green-700 hover:underline">112</a>
+                                    </div>
+                                    <div className="flex items-center justify-between rounded-lg bg-green-100 p-3">
+                                        <div>
+                                            <p className="font-semibold text-slate-800">
+                                                State Disaster Control
+                                            </p>
+                                            <p className="text-xs text-slate-500">Disaster management</p>
+                                        </div>
+                                        <a href="tel:1070" className="font-bold text-green-700 hover:underline">1070</a>
+                                    </div>
+                                    <div className="flex items-center justify-between rounded-lg bg-green-100 p-3">
+                                        <div>
+                                            <p className="font-semibold text-slate-800">
+                                                District Disaster Control
+                                            </p>
+                                            <p className="text-xs text-slate-500">District-level assistance</p>
+                                        </div>
+                                        <a href="tel:1077" className="font-bold text-green-700 hover:underline">1077</a>
+                                    </div>
+                                </div>
+
+                                <a href="tel:112" className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-800">
+                                    Call Emergency Services
+                                    <span>→</span>
+                                </a>
+                            </div>
                     </section>
 
                     {/* How It Works */}

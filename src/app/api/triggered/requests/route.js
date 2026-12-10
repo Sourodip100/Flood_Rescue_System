@@ -826,7 +826,46 @@ function selectRescuer(rescuers, cluster, requirements, usedRescuerIds) {
     return candidates[0] || null;
 }
 
+// --------------------------------------------------
+// CREATE OPERATOR ATTENTION NOTIFICATIONS
+// --------------------------------------------------
 
+async function createOperatorAttentionNotifications(
+    tx,
+    requestIds,
+    reason
+) {
+    // Fetch all registered Operators
+    const operators = await tx.operator.findMany({
+        select: {
+            id: true
+        }
+    });
+
+    if (operators.length === 0) {
+        console.warn("No Operators found for dispatch failure notifications.");
+        return;
+    }
+
+    // Create one notification per Operator per failed request
+    const notifications = operators.flatMap(operator =>
+        requestIds.map(requestId => ({
+            title: "Automatic Dispatch Failed",
+            message: `Automatic dispatch could not assign a team for rescue request #${requestId}. Reason: ${reason}`,
+            type: "DISPATCH_ATTENTION_REQUIRED",
+            operatorId: operator.id,
+            requestId
+        }))
+    );
+
+    await tx.notification.createMany({
+        data: notifications
+    });
+
+    console.log(
+        `Created ${notifications.length} Operator attention notifications.`
+    );
+}
 // --------------------------------------------------
 // 8. MAIN DISPATCH API
 // --------------------------------------------------
@@ -952,6 +991,15 @@ export async function POST(request) {
                             dispatchFailedAt: new Date()
                         }
                     });
+
+                    await createOperatorAttentionNotifications(
+                        tx,
+                        cluster.requestIds,
+                        requirements.unmappedTypes.length > 0
+                            ? "Some emergency types have no resource mapping."
+                            : "No available rescuer has sufficient capacity and resources."
+                    );
+
                     unassignedClusters.push({
                         clusterId: cluster.clusterId,
                         requestIds: cluster.requestIds,
@@ -998,6 +1046,11 @@ export async function POST(request) {
                             dispatchFailedAt: new Date()
                         }
                     });
+                    await createOperatorAttentionNotifications(
+                        tx,
+                        cluster.requestIds,
+                        "Selected rescuer is no longer available."
+                    );
                     continue;
                 }
 

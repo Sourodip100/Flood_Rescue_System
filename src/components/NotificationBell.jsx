@@ -78,6 +78,40 @@ export default function NotificationBell() {
         }
     }
 
+    async function clearNotification(notificationId) {
+        try {
+            const response = await fetch(
+                `/api/rescuer/notifications/${notificationId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Failed to clear notification.");
+                return;
+            }
+
+            setNotifications(prev =>
+                prev.filter(item => item.id !== notificationId)
+            );
+
+            // Update unread count only if the deleted notification was unread.
+            const deletedNotification = notifications.find(
+                item => item.id === notificationId
+            );
+
+            if (deletedNotification && !deletedNotification.isRead) {
+                setUnreadCount(prev => Math.max(0, prev - 1));
+            }
+
+        } catch (error) {
+            console.error("Clear notification error:", error);
+        }
+    }
     return (
         <div className="relative">
 
@@ -137,30 +171,32 @@ export default function NotificationBell() {
                                 No notifications yet.
                             </p>
                         ) : (
-                            notifications.map(notification => (
-                                <button
-                                    key={notification.id}
-                                    onClick={() =>
-                                        handleNotificationClick(notification)
-                                    }
-                                    className={`w-full text-left p-4 border-b hover:bg-gray-50 transition ${
-                                        !notification.isRead
-                                            ? "bg-blue-50"
-                                            : "bg-white"
-                                    }`}
-                                >
-                                    <div className="flex gap-3">
+                        notifications.map(notification => (
+                            <div
+                                key={notification.id}
+                                className={`p-4 border-b transition ${
+                                    !notification.isRead
+                                        ? "bg-blue-50"
+                                        : "bg-white"
+                                }`}
+                            >
+                                <div className="flex gap-3">
 
-                                        <div className="mt-1">
-                                            <span className="text-xl">
-                                                {notification.type ===
-                                                "RESCUE_ASSIGNED"
-                                                    ? "🚨"
-                                                    : "🔔"}
-                                            </span>
-                                        </div>
+                                    <div className="mt-1">
+                                        <span className="text-xl">
+                                            {notification.type === "RESCUE_ASSIGNED"
+                                                ? "🚨"
+                                                : "🔔"}
+                                        </span>
+                                    </div>
 
-                                        <div className="flex-1 min-w-0">
+                                    <div className="flex-1 min-w-0">
+
+                                        {/* Click notification to visit */}
+                                        <button
+                                            onClick={() => handleNotificationClick(notification)}
+                                            className="w-full text-left hover:opacity-80"
+                                        >
                                             <div className="flex justify-between gap-2">
                                                 <p className="font-semibold text-sm text-gray-800">
                                                     {notification.title}
@@ -180,10 +216,23 @@ export default function NotificationBell() {
                                                     notification.createdAt
                                                 ).toLocaleString()}
                                             </p>
+                                        </button>
+
+                                        {/* Clear notification */}
+                                        <div className="flex justify-end mt-2">
+                                            <button
+                                                onClick={() => clearNotification(notification.id)}
+                                                className="text-xs font-semibold text-red-600 hover:text-red-800"
+                                            >
+                                                Clear
+                                            </button>
                                         </div>
+
                                     </div>
-                                </button>
-                            ))
+                                </div>
+                            </div>
+                        ))
+
                         )}
 
                     </div>
