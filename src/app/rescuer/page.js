@@ -10,12 +10,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { UserCircle } from "lucide-react";
 
 const sidebarItems = [
-    { text: "Dashboard", icon: "fas fa-tachometer-alt", url: "/rescuer?tab=overview" },
-    { text: "Assigned Requests", icon: "fas fa-tasks", url: "/rescuer?tab=assigned" },
-    { text: "Ongoing Requests", icon: "fas fa-sync-alt", url: "/rescuer?tab=ongoing" },
-    { text: "Resource Inventory", icon: "fas fa-boxes", url: "/rescuer?tab=inventory" },
-    { text: "Rescue History", icon: "fas fa-history", url: "/rescuer?tab=history" },
-    { text: "Profile", url: "/rescuer/profile" },
+    { text: "Dashboard", icon: <i className="fa-solid fa-house"></i>, url: "/rescuer?tab=overview" },
+    { text: "Assigned Requests", icon: <i className="fas fa-tasks"></i>, url: "/rescuer?tab=assigned" },
+    { text: "Ongoing Requests", icon: <i className="fas fa-sync-alt"></i>, url: "/rescuer?tab=ongoing" },
+    { text: "Resource Inventory", icon: <i className="fas fa-boxes"></i>, url: "/rescuer?tab=inventory" },
+    { text: "Rescue History", icon: <i className="fas fa-history"></i>, url: "/rescuer?tab=history" },
+    { text: "Profile", icon: <i className="fas fa-user"></i>, url: "/rescuer/profile" },
 ];
 
 const DEFAULT_UNITS = {
