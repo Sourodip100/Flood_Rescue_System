@@ -4,9 +4,11 @@ import AskLocation from "@/components/AskLocation";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import SlideBar from "@/components/Slidebar";
+import { useCitizenLanguage } from "@/components/CitizenLanguageContext";
 
 export default function Request() {
     const router = useRouter();
+    const { t } = useCitizenLanguage();
     // const [position, setPosition] = useState("");
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [formData, setFormData] = useState({
@@ -48,11 +50,11 @@ export default function Request() {
             });
             const res = await req.json();
             if (res.success) {
-                alert("Request submitted successfully!");
+                alert(t("requestSubmittedSuccessfully"));
                 router.push("/citizen");
             }
             else {
-                alert("Failed to submit request: " + res.message);
+                alert(t("failedToSubmitRequest") + res.message);
             }
         }
         catch(error){
@@ -64,19 +66,19 @@ export default function Request() {
             method: "GET"
         }).then((res) => {
             if (res.ok) {
-                alert("Logout successful");
+                alert(t("logoutSuccessful"));
                 router.push("/auth/login");
             }
             else {
-                alert("Logout failed");
+                alert(t("logoutError"));
             }
         });
     }
     const sidebarItems = [
-        { url: "/citizen", icon: <i className="fa-solid fa-house"></i>, text: "Dashboard" },
-        { url: "/citizen/request", icon: <i className="fa-solid fa-plus"></i>, text: "Create Request" },
-        { url: "/citizen/myRequests", icon: <i className="fa-solid fa-list"></i>, text: "My Requests" },
-        { url: "/citizen/profile", icon: <i className="fa-solid fa-user"></i>, text: "Profile" },
+        { url: "/citizen", icon: <i className="fa-solid fa-house"></i>, text: t("sidebarDashboard") },
+        { url: "/citizen/request", icon: <i className="fa-solid fa-plus"></i>, text: t("sidebarCreateRequest") },
+        { url: "/citizen/myRequests", icon: <i className="fa-solid fa-list"></i>, text: t("sidebarMyRequests") },
+        { url: "/citizen/profile", icon: <i className="fa-solid fa-user"></i>, text: t("sidebarProfile") },
     ];
 
 
@@ -84,7 +86,7 @@ export default function Request() {
         
 <>
     <Header showMenu={true} onMenuClick={() => setSidebarOpen((previous) => !previous)}>
-        <button className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg shadow-md transition" onClick={() => handleLogout()}> Log Out </button>
+        <button className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg shadow-md transition" onClick={() => handleLogout()}> {t("logout")} </button>
     </Header>
 
     <main className="min-h-screen bg-slate-100 flex flex-row gap-4">
@@ -96,20 +98,19 @@ export default function Request() {
         <div className="flex-1 min-w-0 p-4">
             <div className="mb-6">
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
-                    Request for Help
+                    {t("requestTitle")}
                 </h1>
                 <p className="text-slate-500 mt-2">
-                    Submit your emergency details so our rescue team can assist you.
+                    {t("requestDescription")}
                 </p>
             </div>
 
             <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg mb-6">
                 <h2 className="font-semibold text-blue-800">
-                    Emergency Assistance
+                    {t("emergencyAssistance")}
                 </h2>
                 <p className="text-sm text-blue-700 mt-1">
-                    Please provide accurate information about your location
-                    and emergency situation to help us respond quickly.
+                    {t("emergencyAssistanceDescription")}
                 </p>
             </div>
 
@@ -118,12 +119,12 @@ export default function Request() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <section>
                         <h2 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">
-                            Personal Information
+                            {t("personalInformation")}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
-                                    Full Name *
+                                    {t("fullName")} *
                                 </label>
                                 <input
                                     type="text"
@@ -131,21 +132,21 @@ export default function Request() {
                                     name="name"
                                     required
                                     onChange={handleChange}
-                                    placeholder="Enter your full name"
+                                    placeholder={t("enterFullName")}
                                     className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900"
                                 />
                             </div>
 
                             <div>
                                 <label htmlFor="pin" className="block text-sm font-semibold text-slate-700 mb-2">
-                                    PIN Code
+                                    {t("pinCode")}
                                 </label>
                                 <input
                                     type="text"
                                     id="pin"
                                     name="pin"
                                     onChange={handleChange}
-                                    placeholder="Enter your PIN code"
+                                    placeholder={t("enterPinCode")}
                                     className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
                                 />
                             </div>
@@ -155,12 +156,12 @@ export default function Request() {
 
                     <section>
                         <h2 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">
-                            Your Location
+                            {t("yourLocation")}
                         </h2>
 
                         <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <p className="text-sm text-slate-600 mb-3">
-                                Share your current location so rescuers can find you.
+                                {t("shareLocation")}
                             </p>
 
                             <AskLocation callBack={(coordinates) => {
@@ -173,32 +174,32 @@ export default function Request() {
                                 }
                             }} />
 
-                            <label htmlFor="location" className="block text-sm font-semibold text-slate-700 mt-4 mb-2">Latitude, Longitude</label>
+                            <label htmlFor="location" className="block text-sm font-semibold text-slate-700 mt-4 mb-2">{t("latitudeLongitude")}</label>
                             <input type="text" id="location" name="location" value={formData.latitude + "   " + formData.longitude} readOnly className="w-full border border-slate-300 bg-white rounded-lg px-4 py-3 text-slate-600" />
                         </div>
                     </section>
 
                     <section>
-                        <h2 className="text-lg font-bold text-slate-800 mb-2 border-b pb-2">Emergency Type *</h2>
-                        <p className="text-sm text-slate-500 mb-4">Select all the types of assistance you require.</p>
+                        <h2 className="text-lg font-bold text-slate-800 mb-2 border-b pb-2">{t("emergencyType")} *</h2>
+                        <p className="text-sm text-slate-500 mb-4">{t("selectAssistanceTypes")}</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             {[
-                                "Flood Rescue",
-                                "Emergency Evacuation",
-                                "Medical Emergency",
-                                "Food",
-                                "Shelter Assistance",
-                                "Drinking Water Assistance",
-                                "Missing Person",
-                                "Boat Rescue",
-                                "Baby & Child Assistance",
-                                "Sanitation & Hygiene Assistance",
-                                "Clothing & Blanket Assistance",
-                                "Oxygen Assistance",
-                                "Electricity & Lighting Assistance",
-                                "Fuel Assistance",
-                                "Snake Or Poison",
-                                "Other"
+                                t("floodRescue"),
+                                t("emergencyEvacuation"),
+                                t("medicalEmergency"),
+                                t("foodAssistance"),
+                                t("shelterAssistance"),
+                                t("drinkingWaterAssistance"),
+                                t("missingPerson"),
+                                t("boatRescue"),
+                                t("babyChildAssistance"),
+                                t("sanitationHygieneAssistance"),
+                                t("clothingBlanketAssistance"),
+                                t("oxygenAssistance"),
+                                t("electricityLightingAssistance"),
+                                t("fuelAssistance"),
+                                t("snakeOrPoison"),
+                                t("other")
                             ].map((type) => (
                                 <label
                                     key={type}
@@ -212,16 +213,16 @@ export default function Request() {
                         </div>
                     </section>
                     <section>
-                        <h2 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Additional Details</h2>
+                        <h2 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">{t("additionalDetails")}</h2>
                         <div className="space-y-5">
                             <div>
                                 <label htmlFor="peopleAffected" className="block text-sm font-semibold text-slate-700 mb-2">
-                                    Number of People Affected * </label>
-                                <input type="number" id="peopleAffected" name="peopleAffected" min="1" required onChange={handleChange} placeholder="Enter number of affected people" className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"/>
+                                    {t("peopleAffected")} * </label>
+                                <input type="number" id="peopleAffected" name="peopleAffected" min="1" required onChange={handleChange} placeholder={t("enterPeopleAffected")} className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"/>
                             </div>
                             <div>
                                 <label htmlFor="description" className="block text-sm font-semibold text-slate-700 mb-2">
-                                    Describe Your Emergency *
+                                    {t("describeEmergency")} *
                                 </label>
                                 <textarea
                                     id="description"
@@ -229,19 +230,19 @@ export default function Request() {
                                     required
                                     rows="4"
                                     onChange={handleChange}
-                                    placeholder="Explain your current situation and the help you need..."
+                                    placeholder={t("describeEmergencyPlaceholder")}
                                     className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 resize-y text-gray-900"
                                 />
                             </div>
                         </div>
                     </section>
                     <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3 justify-between">
-                        <button type="button" onClick={() => router.push("/citizen")} className="px-6 py-3 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition">Back to Dashboard</button>
+                        <button type="button" onClick={() => router.push("/citizen")} className="px-6 py-3 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition">{t("backToDashboard")}</button>
                         <button
                             type="submit"
                             className="px-8 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md transition"
                         >
-                            Submit Rescue Request
+                            {t("submitRescueRequest")}
                         </button>
 
                     </div>
@@ -250,12 +251,11 @@ export default function Request() {
             </div>
 
             <p className="text-center text-sm text-slate-500 mt-5">
-                Flood Rescue System | Emergency Response and Assistance
+                {t("requestFooter")}
             </p>
 
         </div>
     </main>
 </>
-
     )
 }

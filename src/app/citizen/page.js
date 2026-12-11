@@ -7,18 +7,20 @@ import Header from "@/components/Header";
 import SlideBar from "@/components/Slidebar";
 import { UserCircle } from "lucide-react";
 import WeatherWidget from "@/components/WeatherWidget";
+import { CitizenLanguageProvider, useCitizenLanguage } from "@/components/CitizenLanguageContext";
 
-export default function Page() {
+function CitizenDashboard() {
     const router = useRouter();
 
+    const { t, language, setLanguage } = useCitizenLanguage();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
 
     const sidebarItems = [
-        { url: "/citizen", icon: <i className="fa-solid fa-house"></i>, text: "Dashboard" },
-        { url: "/citizen/request", icon: <i className="fa-solid fa-plus"></i>, text: "Create Request" },
-        { url: "/citizen/myRequests", icon: <i className="fa-solid fa-list"></i>, text: "My Requests" },
-        { url: "/citizen/profile", icon: <i className="fa-solid fa-user"></i>, text: "Profile" },
+        { url: "/citizen", icon: <i className="fa-solid fa-house"></i>, text: t("sidebarDashboard") },
+        { url: "/citizen/request", icon: <i className="fa-solid fa-plus"></i>, text: t("sidebarCreateRequest") },
+        { url: "/citizen/myRequests", icon: <i className="fa-solid fa-list"></i>, text: t("sidebarMyRequests") },
+        { url: "/citizen/profile", icon: <i className="fa-solid fa-user"></i>, text: t("sidebarProfile") },
     ];
 
     async function logOut() {
@@ -36,13 +38,13 @@ export default function Page() {
                 throw new Error("Logout failed");
             }
 
-            alert("Logout successful");
+            alert(t("logoutSuccess"));
             router.replace("/auth/login");
             router.refresh();
 
         } catch (error) {
             console.error("Logout error:", error);
-            alert("Unable to logout. Please try again.");
+            alert(t("logoutError"));
             setLoggingOut(false);
         }
     }
@@ -53,8 +55,19 @@ export default function Page() {
                 <button onClick={() => router.push("/citizen/profile")} className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition" aria-label="Toggle theme">
                     <UserCircle size={22} />
                 </button>
+                <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none"
+                    aria-label="Select language"
+                >
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="pa">ਪੰਜਾਬੀ</option>
+                    <option value="bn">বাংলা</option>
+                </select>
                 <button type="button" onClick={logOut} disabled={loggingOut} className="rounded-lg bg-red-500 px-5 py-2.5 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
-                    {loggingOut ? "Logging out..." : "Log Out"}
+                    {loggingOut ? t("loggingOut") : t("logOut")}
                 </button>
             </Header>
             <div className="flex min-h-[calc(100vh-80px)]">
@@ -68,25 +81,24 @@ export default function Page() {
                             <div className="lg:col-span-3 max-w-2xl">
 
                                 <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-cyan-200">
-                                    Citizen Dashboard
+                                    {/* Citizen Dashboard */}
+                                    {t("dashboard")}
                                 </p>
 
                                 <h1 className="mb-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-                                    Don't Fear the Flood.
+                                    {t("welcomeTitle1")}
                                     <br />
-                                    We Are Here to Help!
+                                    {t("welcomeTitle2")}
                                 </h1>
 
                                 <p className="mb-6 text-base leading-relaxed text-blue-100 sm:text-lg">
-                                    Your safety matters to us. If you or someone around you is
-                                    in danger due to flooding, request emergency assistance.
-                                    Our rescue coordination system is here to connect you with help.
+                                    {t("welcomeDescription")}
                                 </p>
 
                                 <Link href="/citizen/request" className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-6 py-3 font-bold text-white shadow-md transition hover:scale-105 hover:bg-red-600">
-                                    <span>Emergency Help</span>
+                                    <span>{t("emergencyHelp")}</span>
                                     <span>→</span>
-                                </Link>
+                                </Link> 
 
                             </div>
 
@@ -96,7 +108,6 @@ export default function Page() {
                             </div>
 
                         </div>
-
                         {/* Background Decoration */}
                         <div className="pointer-events-none absolute -right-12 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
 
@@ -107,9 +118,9 @@ export default function Page() {
 
                     <section className="mb-8">
                         <div className="mb-5">
-                            <h2 className="text-2xl font-bold text-slate-800">How Can We Help You?</h2>
+                            <h2 className="text-2xl font-bold text-slate-800">{t("howCanWeHelp")}</h2>
                             <p className="mt-1 text-slate-500">
-                                Choose an action to continue.
+                                {t("chooseAction")}
                             </p>
                         </div>
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 mb-6">
@@ -119,16 +130,13 @@ export default function Page() {
                                     🚨
                                 </div>
                                 <h3 className="mb-2 text-xl font-bold text-slate-800">
-                                    Emergency Rescue Request
+                                    {t("emergencyRescueRequest")}
                                 </h3>
                                 <p className="mb-6 leading-relaxed text-slate-500">
-                                    Are you trapped, drowning, or in need of
-                                    urgent rescue assistance? Submit your
-                                    emergency details so rescue teams can
-                                    respond.
+                                    {t("emergencyRescueDescription")}
                                 </p>
                                 <Link href="/citizen/request" className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-5 py-3 font-semibold text-white transition hover:bg-red-700">
-                                    Create Emergency Request
+                                    {t("createEmergencyRequest")}
                                     <span>→</span>
                                 </Link>
                             </div>
@@ -138,15 +146,13 @@ export default function Page() {
                                     📋
                                 </div>
                                 <h3 className="mb-2 text-xl font-bold text-slate-800">
-                                    Track My Requests
+                                    {t("trackMyRequests")}
                                 </h3>
                                 <p className="mb-6 leading-relaxed text-slate-500">
-                                    Check the status of your submitted rescue
-                                    requests and see whether assistance has
-                                    been assigned.
+                                    {t("trackRequestsDescription")}
                                 </p>
                                 <Link href="/citizen/myRequests" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-800">
-                                    View My Requests
+                                    {t("viewMyRequests")}
                                     <span>→</span>
                                 </Link>
                             </div>
@@ -157,43 +163,42 @@ export default function Page() {
                                     📞
                                 </div>
 
-                                <h3 className="mb-2 text-xl font-bold text-slate-800">Emergency Contact Numbers</h3>
+                                <h3 className="mb-2 text-xl font-bold text-slate-800">{t("emergencyContacts")}</h3>
                                 <p className="mb-5 leading-relaxed text-slate-500">
-                                    Need immediate assistance? Contact emergency services
-                                    directly using the following helpline numbers.
+                                    {t("emergencyContactsDescription")}
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
                                     <div className="flex items-center justify-between rounded-lg bg-green-100 p-3">
                                         <div>
                                             <p className="font-semibold text-slate-800">
-                                                National Emergency
+                                                {t("allEmergencyServices")}
                                             </p>
-                                            <p className="text-xs text-slate-500">All emergency services</p>
+                                            <p className="text-xs text-slate-500">{t("emergencyContactsDescription")}</p>
                                         </div>
                                         <a href="tel:112" className="font-bold text-green-700 hover:underline">112</a>
                                     </div>
                                     <div className="flex items-center justify-between rounded-lg bg-green-100 p-3">
                                         <div>
                                             <p className="font-semibold text-slate-800">
-                                                State Disaster Control
+                                                {t("stateDisasterControl")}
                                             </p>
-                                            <p className="text-xs text-slate-500">Disaster management</p>
+                                            <p className="text-xs text-slate-500">{t("disasterManagement")}</p>
                                         </div>
                                         <a href="tel:1070" className="font-bold text-green-700 hover:underline">1070</a>
                                     </div>
                                     <div className="flex items-center justify-between rounded-lg bg-green-100 p-3">
                                         <div>
                                             <p className="font-semibold text-slate-800">
-                                                District Disaster Control
+                                                {t("districtDisasterControl")}
                                             </p>
-                                            <p className="text-xs text-slate-500">District-level assistance</p>
+                                            <p className="text-xs text-slate-500">{t("districtAssistance")}</p>
                                         </div>
                                         <a href="tel:1077" className="font-bold text-green-700 hover:underline">1077</a>
                                     </div>
                                 </div>
 
                                 <a href="tel:112" className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-800">
-                                    Call Emergency Services
+                                    {t("callEmergencyServices")}
                                     <span>→</span>
                                 </a>
                             </div>
@@ -202,37 +207,36 @@ export default function Page() {
                     {/* How It Works */}
                     <section className="mb-8 rounded-2xl bg-white p-6 shadow-sm sm:p-8">
                         <h2 className="mb-2 text-2xl font-bold text-slate-800">
-                            How Our Rescue System Works
+                            {t("howSystemWorks")}
                         </h2>
                         <p className="mb-7 text-slate-500">
-                            Follow these simple steps to request emergency
-                            assistance.
+                            {t("systemWorksDescription")}
                         </p>
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {[
                                 {
                                     number: "01",
                                     icon: "📝",
-                                    title: "Submit Request",
-                                    description: "Provide your location and emergency details.",
+                                    title: t("submitRequest"),
+                                    description: t("submitRequestDescription"),
                                 },
                                 {
                                     number: "02",
                                     icon: "📍",
-                                    title: "Location Detection",
-                                    description: "Your location helps identify nearby rescue teams.",
+                                    title: t("locationDetection"),
+                                    description: t("locationDetectionDescription"),
                                 },
                                 {
                                     number: "03",
                                     icon: "🚤",
-                                    title: "Team Assignment",
-                                    description: "Rescue operations are coordinated for assistance.",
+                                    title: t("teamAssignment"),
+                                    description: t("teamAssignmentDescription"),
                                 },
                                 {
                                     number: "04",
                                     icon: "🛟",
-                                    title: "Rescue Assistance",
-                                    description: "The assigned team works to reach people in need.",
+                                    title: t("rescueAssistance"),
+                                    description: t("rescueAssistanceDescription"),
                                 },
                             ].map((step) => (
                                 <div key={step.number} className="rounded-xl border border-slate-100 bg-slate-50 p-5 transition hover:border-blue-300 hover:bg-blue-50">
@@ -258,15 +262,10 @@ export default function Page() {
                             </div>
                             <div>
                                 <h2 className="mb-2 text-xl font-bold text-slate-800">
-                                    Your Life Is Precious. Stay Safe!
+                                    {t("safetyTitle")}
                                 </h2>
                                 <p className="leading-relaxed text-slate-600">
-                                    Avoid walking or driving through floodwater.
-                                    Move to higher ground when possible and
-                                    follow instructions from local emergency
-                                    authorities. In immediate danger, contact
-                                    your local emergency services as well as
-                                    submitting a request through FRS.
+                                    {t("safetyDescription")}
                                 </p>
                             </div>
                         </div>
@@ -274,10 +273,19 @@ export default function Page() {
                     {/* Footer */}
                     <footer className="py-6 text-center text-sm text-slate-400">
                         Flood Rescue System © {new Date().getFullYear()}.
-                        Every Life Matters.
+                        {t("footer")}
                     </footer>
                 </main>
             </div>
         </div>
+    );
+}
+
+
+export default function Page() {
+    return (
+        <CitizenLanguageProvider>
+            <CitizenDashboard />
+        </CitizenLanguageProvider>
     );
 }

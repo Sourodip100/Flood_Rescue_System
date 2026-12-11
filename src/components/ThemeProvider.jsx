@@ -10,6 +10,7 @@ export default function ThemeProvider({ children }) {
             enableSystem={false}
             storageKey="flood-rescue-theme"
             disableTransitionOnChange
+            scriptProps={{ type: "application/json" }}
         >
             {children}
         </NextThemesProvider>

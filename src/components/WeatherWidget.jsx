@@ -2,40 +2,42 @@
 
 import { useState } from "react";
 import AskLocation from "@/components/AskLocation";
+import { useCitizenLanguage } from "@/components/CitizenLanguageContext";
 
-const weatherDescriptions = {
-    0: "Clear sky",
-    1: "Mainly clear",
-    2: "Partly cloudy",
-    3: "Overcast",
-    45: "Fog",
-    48: "Depositing rime fog",
-    51: "Light drizzle",
-    53: "Moderate drizzle",
-    55: "Dense drizzle",
-    61: "Slight rain",
-    63: "Moderate rain",
-    65: "Heavy rain",
-    71: "Slight snowfall",
-    73: "Moderate snowfall",
-    75: "Heavy snowfall",
-    80: "Rain showers",
-    81: "Moderate rain showers",
-    82: "Violent rain showers",
-    95: "Thunderstorm",
-    96: "Thunderstorm with hail",
-    99: "Severe thunderstorm with hail",
+const weatherDescriptionKeys = {
+    0: "weatherClearSky",
+    1: "weatherMainlyClear",
+    2: "weatherPartlyCloudy",
+    3: "weatherOvercast",
+    45: "weatherFog",
+    48: "weatherRimeFog",
+    51: "weatherLightDrizzle",
+    53: "weatherModerateDrizzle",
+    55: "weatherDenseDrizzle",
+    61: "weatherSlightRain",
+    63: "weatherModerateRain",
+    65: "weatherHeavyRain",
+    71: "weatherSlightSnow",
+    73: "weatherModerateSnow",
+    75: "weatherHeavySnow",
+    80: "weatherRainShowers",
+    81: "weatherModerateRainShowers",
+    82: "weatherViolentRainShowers",
+    95: "weatherThunderstorm",
+    96: "weatherThunderstormHail",
+    99: "weatherSevereThunderstormHail",
 };
 
 export default function WeatherWidget() {
+    const { t } = useCitizenLanguage();
+
     const [weather, setWeather] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    // Receive GPS coordinates from AskLocation
     const handleLocation = async (coordinates) => {
         if (!coordinates) {
-            setError("Unable to access your location. Please allow location permission.");
+            setError(t("weatherLocationError"));
             return;
         }
 
@@ -46,7 +48,6 @@ export default function WeatherWidget() {
         try {
             const { latitude, longitude } = coordinates;
 
-            // Pass user's GPS coordinates to the weather API
             const response = await fetch(
                 `/api/weather?latitude=${latitude}&longitude=${longitude}`,
                 {
@@ -59,13 +60,13 @@ export default function WeatherWidget() {
             const data = await response.json();
 
             if (!response.ok || !data.success) {
-                throw new Error(data.message || "Unable to fetch weather.");
+                throw new Error(data.message || t("weatherFetchError"));
             }
 
             setWeather(data);
 
         } catch (err) {
-            setError(err.message || "Unable to retrieve weather.");
+            setError(err.message || t("weatherFetchError"));
         } finally {
             setLoading(false);
         }
@@ -92,18 +93,18 @@ export default function WeatherWidget() {
 
             <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-cyan-100">
-                    LOCAL WEATHER
+                    {t("localWeather")}
                 </p>
 
                 <span className="text-xs text-blue-100">
-                    Your Current Location
+                    {t("currentLocation")}
                 </span>
             </div>
 
             {!weather && !loading && (
                 <div className="mt-4">
                     <p className="mb-3 text-sm text-blue-100">
-                        Get weather information for your current location.
+                        {t("getLocalWeather")}
                     </p>
 
                     <AskLocation callBack={handleLocation} />
@@ -112,7 +113,7 @@ export default function WeatherWidget() {
 
             {loading && (
                 <p className="mt-4 text-sm text-blue-100">
-                    Fetching your local weather...
+                    {t("fetchingWeather")}
                 </p>
             )}
 
@@ -128,33 +129,48 @@ export default function WeatherWidget() {
                         <p className="text-4xl font-bold">
                             {Math.round(current.temperature_2m)}°C
                         </p>
-                        {/* move the weatherDescription to just beside the right of current.temperature */}
-                        <p className="mt-3 text-sm text-blue-100">
-                            {weatherDescriptions[weatherCode] || "Unknown conditions"}
+
+                        <p className="text-sm text-blue-100">
+                            {t(
+                                weatherDescriptionKeys[weatherCode] ||
+                                "weatherUnknown"
+                            )}
                         </p>
                     </div>
 
                     <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
 
                         <div>
-                            <p className="text-blue-200">Rain probability</p>
-                            <p className="font-semibold">{rainProbability}%</p>
+                            <p className="text-blue-200">
+                                {t("rainProbability")}
+                            </p>
+                            <p className="font-semibold">
+                                {rainProbability}%
+                            </p>
                         </div>
 
                         <div>
-                            <p className="text-blue-200">Expected rainfall</p>
-                            <p className="font-semibold">{rainfall} mm</p>
+                            <p className="text-blue-200">
+                                {t("expectedRainfall")}
+                            </p>
+                            <p className="font-semibold">
+                                {rainfall} mm
+                            </p>
                         </div>
 
                         <div>
-                            <p className="text-blue-200">Humidity</p>
+                            <p className="text-blue-200">
+                                {t("humidity")}
+                            </p>
                             <p className="font-semibold">
                                 {current.relative_humidity_2m}%
                             </p>
                         </div>
 
                         <div>
-                            <p className="text-blue-200">Wind speed</p>
+                            <p className="text-blue-200">
+                                {t("windSpeed")}
+                            </p>
                             <p className="font-semibold">
                                 {current.wind_speed_10m} km/h
                             </p>
@@ -165,13 +181,11 @@ export default function WeatherWidget() {
                     {dangerousWeather && (
                         <div className="mt-4 rounded-lg border border-red-300/40 bg-red-500/20 p-3">
                             <p className="text-sm font-bold text-red-100">
-                                Potential Weather Risk
+                                {t("potentialWeatherRisk")}
                             </p>
 
                             <p className="mt-1 text-xs text-white">
-                                Forecast conditions indicate potentially
-                                hazardous weather. Follow official local
-                                weather and disaster management advisories.
+                                {t("weatherRiskDescription")}
                             </p>
                         </div>
                     )}
@@ -181,13 +195,13 @@ export default function WeatherWidget() {
                         onClick={() => setWeather(null)}
                         className="mt-4 text-xs font-semibold text-cyan-200 underline"
                     >
-                        Refresh Location
+                        {t("refreshLocation")}
                     </button>
                 </>
             )}
 
             <p className="mt-2 text-xs text-blue-200">
-                Weather data by{" "}
+                {t("weatherAttribution")}{" "}
                 <a
                     href="https://open-meteo.com/"
                     target="_blank"
